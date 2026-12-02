@@ -98,13 +98,3 @@ mysql -u root -p < database/schema_and_seed.sql
 
 - **Student Flow**: Send OTP → Register (`STUDENT`) → Login → Browse Catalog / Course Details → Enroll in Course → View Enrolled Courses → Track Lecture Progress & Submit Review
 - **Instructor / Admin Flow**: Register (`INSTRUCTOR`) / Login → Create Course → Add Sections & Lectures → Edit / Delete Course → View Instructor Dashboard
-
----
-
-## Integration, Testing & Documentation Roadmap (Task 4)
-
-- **Day 1**: Repository audit, MySQL schema & seed script (`database/schema_and_seed.sql`), and root project `README.md`
-- **Day 2**: Frontend–backend integration verification/fixes and API documentation (`docs/API_DOCUMENTATION.md`)
-- **Day 3**: Automated backend unit/API & validation tests (JUnit / Mockito)
-- **Day 4**: End-to-end test cases & execution results (`docs/TEST_CASES.md`) + application screenshots
-- **Day 5**: Final documentation polish and project demonstration guide (`docs/DEMO_GUIDE.md`)
