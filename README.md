@@ -22,8 +22,6 @@ EduHub/
 ├── frontend/                   # React frontend application
 ├── backend/
 │   └── learnify-backend/       # Spring Boot backend APIs
-├── database/
-│   └── schema_and_seed.sql     # MySQL database schema & initial seed data
 └── README.md                   # Project overview & setup guide
 ```
 
@@ -41,13 +39,13 @@ EduHub/
 
 ### 1. Database Setup
 
-Start your MySQL server and run the setup & seed script to create the `learnify` database, required roles (`STUDENT`, `INSTRUCTOR`, `ADMIN`), and initial course categories:
+Start your MySQL server and create the `learnify` database (Hibernate creates/updates the schema automatically on backend startup):
 
-```bash
-mysql -u root -p < database/schema_and_seed.sql
+```sql
+CREATE DATABASE IF NOT EXISTS learnify;
 ```
 
-> **Important:** The `role` table must contain `STUDENT` and `INSTRUCTOR` rows before registering new users via `/api/auth/register`.
+> **Note:** Ensure the `role` table contains `STUDENT` and `INSTRUCTOR` entries before registering new users via `/api/auth/register`.
 
 ---
 
