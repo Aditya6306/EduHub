@@ -22,6 +22,8 @@ EduHub/
 ├── frontend/                   # React frontend application
 ├── backend/
 │   └── learnify-backend/       # Spring Boot backend APIs
+├── docs/
+│   └── API_DOCUMENTATION.md    # REST API reference & integration notes
 └── README.md                   # Project overview & setup guide
 ```
 
@@ -96,3 +98,9 @@ CREATE DATABASE IF NOT EXISTS learnify;
 
 - **Student Flow**: Send OTP → Register (`STUDENT`) → Login → Browse Catalog / Course Details → Enroll in Course → View Enrolled Courses → Track Lecture Progress & Submit Review
 - **Instructor / Admin Flow**: Register (`INSTRUCTOR`) / Login → Create Course → Add Sections & Lectures → Edit / Delete Course → View Instructor Dashboard
+
+---
+
+## Documentation
+
+- [REST API Documentation](docs/API_DOCUMENTATION.md) — Endpoint reference, role permissions, sample payloads, and frontend–backend integration notes.

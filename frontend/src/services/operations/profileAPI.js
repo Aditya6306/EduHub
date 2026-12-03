@@ -92,10 +92,12 @@ export async function getUserEnrolledCourses(token) {
     //   response
     // )
 
-    if (!response.data.success) {
-      throw new Error(response.data.message)
+    if (response.status !== 200) {
+      throw new Error(response.data?.message || "Could Not Get Enrolled Courses")
     }
-    result = response.data.data
+    result = Array.isArray(response.data)
+      ? response.data
+      : response.data?.data ?? []
   } catch (error) {
     console.log("GET_USER_ENROLLED_COURSES_API API ERROR............", error)
     toast.error("Could Not Get Enrolled Courses")

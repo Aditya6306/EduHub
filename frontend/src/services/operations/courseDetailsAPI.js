@@ -29,10 +29,12 @@ export const getAllCourses = async () => {
   let result = []
   try {
     const response = await apiConnector("GET", GET_ALL_COURSE_API)
-    if (!response?.data?.success) {
-      throw new Error("Could Not Fetch Course Categories")
+    if (response?.status !== 200) {
+      throw new Error("Could Not Fetch Courses")
     }
-    result = response?.data?.data
+    result = Array.isArray(response.data)
+      ? response.data
+      : response?.data?.data ?? []
   } catch (error) {
     console.log("GET_ALL_COURSE_API API ERROR............", error)
     toast.error(error.message)
@@ -349,7 +351,7 @@ export const fetchInstructorCourses = async (token) => {
       }
     )
     console.log("INSTRUCTOR COURSES API RESPONSE............", response)
-    if (!response?.status === 200) {
+    if (response?.status !== 200) {
       throw new Error("Could Not Fetch Instructor Courses")
     }
     result = response?.data
@@ -418,22 +420,28 @@ export const markLectureAsComplete = async (data, token) => {
   console.log("mark complete data", data)
   const toastId = toast.loading("Loading...")
   try {
-    const response = await apiConnector("POST", LECTURE_COMPLETION_API, data, {
-      Authorization: `Bearer ${token}`,
-    })
+    const lectureId = data?.lectureId ?? data?.subsectionId ?? data?.subSectionId
+    const response = await apiConnector(
+      "PUT",
+      `${LECTURE_COMPLETION_API}/${data?.courseId}/lecture/${lectureId}/complete`,
+      null,
+      {
+        Authorization: `Bearer ${token}`,
+      }
+    )
     console.log(
       "MARK_LECTURE_AS_COMPLETE_API API RESPONSE............",
       response
     )
 
-    if (!response.data.message) {
-      throw new Error(response.data.error)
+    if (response?.status !== 200) {
+      throw new Error(response?.data?.message || "Could not mark lecture complete")
     }
     toast.success("Lecture Completed")
     result = true
   } catch (error) {
     console.log("MARK_LECTURE_AS_COMPLETE_API API ERROR............", error)
-    toast.error(error.message)
+    toast.error(error?.response?.data?.message || error.message)
     result = false
   }
   toast.dismiss(toastId)
