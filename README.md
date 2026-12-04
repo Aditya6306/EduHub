@@ -23,7 +23,8 @@ EduHub/
 ├── backend/
 │   └── learnify-backend/       # Spring Boot backend APIs
 ├── docs/
-│   └── API_DOCUMENTATION.md    # REST API reference & integration notes
+│   ├── API_DOCUMENTATION.md    # REST API reference & integration notes
+│   └── TEST_CASES.md           # Automated test results & validation checklist
 └── README.md                   # Project overview & setup guide
 ```
 
@@ -104,3 +105,4 @@ CREATE DATABASE IF NOT EXISTS learnify;
 ## Documentation
 
 - [REST API Documentation](docs/API_DOCUMENTATION.md) — Endpoint reference, role permissions, sample payloads, and frontend–backend integration notes.
+- [Test Cases & Results](docs/TEST_CASES.md) — Automated JUnit/Mockito test execution summary, API/validation cases, and end-to-end verification checklist.
