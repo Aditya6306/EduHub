@@ -1,125 +1,283 @@
+
 import React from "react"
 import copy from "copy-to-clipboard"
 import { toast } from "react-hot-toast"
+
 import { BsFillCaretRightFill } from "react-icons/bs"
 import { FaShareSquare } from "react-icons/fa"
-import { useDispatch, useSelector } from "react-redux"
-import { useNavigate } from "react-router-dom"
+import { HiCheckCircle } from "react-icons/hi"
 
-import { addToCart } from "../../../slices/cartSlice"
-import { ACCOUNT_TYPE } from "../../../utils/constants"
 
 function CourseDetailsCard({
-  course,
-  setConfirmationModal,
-  handleBuyCourse,
+
+    course,
+
+    isFreeCourse,
+
+    isValidPrice,
+
+    isEnrolled,
+
+    buttonText,
+
+    actionDisabled,
+
+    showAddToCart,
+
+    handleCourseAction,
+
+    handleAddToCart,
+
+    enrollmentError,
+
+    onRetry,
+
 }) {
-  const { user } = useSelector((state) => state.profile)
-  const { token } = useSelector((state) => state.auth)
 
-  const navigate = useNavigate()
-  const dispatch = useDispatch()
+    // Share course URL
 
-  const {
-    thumbnail: ThumbnailImage,
-    price: CurrentPrice,
-  } = course
+    const handleShare = () => {
 
-  const handleShare = () => {
-    copy(window.location.href)
-    toast.success("Link copied to clipboard")
-  }
+        const copied = copy(window.location.href)
 
-  const handleAddToCart = () => {
-    if (
-      user &&
-      user?.accountType === ACCOUNT_TYPE.INSTRUCTOR
-    ) {
-      toast.error("You are an Instructor. You can't buy a course.")
-      return
+        if (copied) {
+
+            toast.success(
+                "Link copied to clipboard"
+            )
+
+        } else {
+
+            toast.error(
+                "Could not copy course link"
+            )
+        }
     }
 
-    if (token) {
-      dispatch(addToCart(course))
-      return
-    }
 
-    setConfirmationModal({
-      text1: "You are not logged in!",
-      text2: "Please login to add To Cart",
-      btn1Text: "Login",
-      btn2Text: "Cancel",
-      btn1Handler: () => navigate("/login"),
-      btn2Handler: () => setConfirmationModal(null),
-    })
-  }
+    return (
 
-  return (
-    <>
-      <div className="flex flex-col gap-4 rounded-md bg-richblack-700 p-4 text-richblack-5">
-        {/* Course Image */}
-        <img
-          src={ThumbnailImage}
-          alt={course?.courseName}
-          className="max-h-[300px] min-h-[180px] w-[400px] overflow-hidden rounded-2xl object-cover md:max-w-full"
-        />
+        <div className="flex w-full min-w-0 flex-col gap-4 rounded-lg bg-richblack-700 p-4 text-richblack-5">
 
-        <div className="px-4">
-          <div className="space-x-3 pb-4 text-3xl font-semibold">
-            Rs. {CurrentPrice}
-          </div>
+            {/* COURSE THUMBNAIL */}
 
-          <div className="flex flex-col gap-4">
-            <button
-              className="yellowButton"
-              onClick={handleBuyCourse}
-            >
-              Buy Now
-            </button>
+            <img
 
-            <button
-              onClick={handleAddToCart}
-              className="blackButton"
-            >
-              Add to Cart
-            </button>
-          </div>
+                src={course?.thumbnail}
 
-          <div>
-            <p className="pb-3 pt-6 text-center text-sm text-richblack-25">
-              30-Day Money-Back Guarantee
-            </p>
-          </div>
+                alt={course?.courseName}
 
-          <div>
-            <p className="my-2 text-xl font-semibold">
-              This Course Includes :
-            </p>
+                className="aspect-video w-full rounded-xl object-cover"
+            />
 
-            <div className="flex flex-col gap-3 text-sm text-caribbeangreen-100">
-              {course?.instructions?.map((item, i) => {
-                return (
-                  <p className="flex gap-2" key={i}>
-                    <BsFillCaretRightFill />
-                    <span>{item}</span>
-                  </p>
-                )
-              })}
+
+            <div className="flex flex-col gap-4 px-2 sm:px-4">
+
+                {/* COURSE PRICE */}
+
+                <div className="text-3xl font-semibold">
+
+                    {isFreeCourse
+
+                        ? "Free"
+
+                        : isValidPrice
+
+                            ? `₹${course.price}`
+
+                            : "Price unavailable"
+                    }
+
+                </div>
+
+
+                {/* ENROLLMENT STATUS */}
+
+                {isEnrolled && (
+
+                    <div className="flex items-center gap-2 rounded-md bg-richblack-800 p-3 text-caribbeangreen-100">
+
+                        <HiCheckCircle className="shrink-0 text-xl" />
+
+                        <span className="text-sm">
+
+                            You are enrolled in this course
+
+                        </span>
+
+                    </div>
+
+                )}
+
+
+                {/* ENROLLMENT CHECK ERROR */}
+
+                {enrollmentError && (
+
+                    <div className="flex flex-col gap-2">
+
+                        <p className="text-sm text-pink-200">
+
+                            {enrollmentError}
+
+                        </p>
+
+                        <button
+
+                            type="button"
+
+                            onClick={onRetry}
+
+                            className="blackButton"
+                        >
+
+                            Retry enrollment check
+
+                        </button>
+
+                    </div>
+
+                )}
+
+
+                {/* COURSE ACTION BUTTONS */}
+
+                <div className="flex flex-col gap-4">
+
+                    <button
+
+                        type="button"
+
+                        className="yellowButton w-full disabled:cursor-not-allowed disabled:opacity-50"
+
+                        disabled={actionDisabled}
+
+                        onClick={handleCourseAction}
+                    >
+
+                        {buttonText}
+
+                    </button>
+
+
+                    {/* Only paid, non-enrolled courses */}
+
+                    {showAddToCart && (
+
+                        <button
+
+                            type="button"
+
+                            onClick={handleAddToCart}
+
+                            className="blackButton w-full"
+                        >
+
+                            Add to Cart
+
+                        </button>
+
+                    )}
+
+                </div>
+
+
+                {/* COURSE INFORMATION */}
+
+                {!isEnrolled && isFreeCourse && (
+
+                    <p className="text-center text-sm text-caribbeangreen-100">
+
+                        No payment required
+
+                    </p>
+
+                )}
+
+                {!isEnrolled && !isFreeCourse && isValidPrice && (
+
+                    <p className="text-center text-sm text-richblack-25">
+
+                        Paid course
+
+                    </p>
+
+                )}
+
+
+                {/* COURSE INCLUDES */}
+
+                <div>
+
+                    <p className="my-2 text-xl font-semibold">
+
+                        This Course Includes:
+
+                    </p>
+
+                    <div className="flex flex-col gap-3 text-sm text-caribbeangreen-100">
+
+                        <p className="flex items-center gap-2">
+
+                            <BsFillCaretRightFill />
+
+                            Online video lectures
+
+                        </p>
+
+                        <p className="flex items-center gap-2">
+
+                            <BsFillCaretRightFill />
+
+                            Course progress tracking
+
+                        </p>
+
+                        {course?.instructions?.map(
+                            (item, index) => (
+
+                                <p
+
+                                    className="flex gap-2"
+
+                                    key={index}
+                                >
+
+                                    <BsFillCaretRightFill className="shrink-0" />
+
+                                    <span>{item}</span>
+
+                                </p>
+
+                            )
+                        )}
+
+                    </div>
+
+                </div>
+
+
+                {/* SHARE COURSE */}
+
+                <button
+
+                    type="button"
+
+                    className="mx-auto flex items-center gap-2 py-4 text-yellow-100"
+
+                    onClick={handleShare}
+                >
+
+                    <FaShareSquare size={15} />
+
+                    Share
+
+                </button>
+
             </div>
-          </div>
 
-          <div className="text-center">
-            <button
-              className="mx-auto flex items-center gap-2 py-6 text-yellow-100"
-              onClick={handleShare}
-            >
-              <FaShareSquare size={15} /> Share
-            </button>
-          </div>
         </div>
-      </div>
-    </>
-  )
+    )
 }
 
 export default CourseDetailsCard

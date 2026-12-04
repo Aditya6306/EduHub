@@ -5,7 +5,6 @@ import { FiUploadCloud } from "react-icons/fi"
 import { toast } from "react-hot-toast"
 import ReactPlayer from "react-player"
 
-
 export default function Upload({
     name,
     label,
@@ -16,6 +15,7 @@ export default function Upload({
     viewData = null,
     editData = null,
     disabled = false,
+    optional = false,
 }) {
 
     const [selectedFile, setSelectedFile] =
@@ -24,25 +24,38 @@ export default function Upload({
     const [previewSource, setPreviewSource] =
         useState(viewData || editData || "")
 
+    // Maximum file size
+    const maxSizeMB = video ? 100 : 500
 
-    // Register field with React Hook Form
+    const maxSize = maxSizeMB * 1024 * 1024
+
+    const isOptional = optional || Boolean(editData)
+
+    // ==========================================
+    // REGISTER FIELD WITH REACT HOOK FORM
+    // ==========================================
 
     useEffect(() => {
 
         register(name, {
 
-            required: `${label} is required`,
+            required: isOptional
+                ? false
+                : `${label} is required`,
 
             validate: (value) => {
 
                 if (viewData) return true
 
+                // Existing file is retained during editing
+                if (isOptional && !value) {
+                    return true
+                }
+
                 if (value instanceof File) {
 
                     if (value.size === 0) {
-
                         return "File cannot be empty"
-
                     }
 
                     const expectedType =
@@ -55,32 +68,37 @@ export default function Upload({
                         } file`
                     }
 
-                    if (value.size > 500 * 1024 * 1024) {
+                    if (value.size > maxSize) {
 
-                        return "File size cannot exceed 500 MB"
-
+                        return `File size cannot exceed ${maxSizeMB} MB`
                     }
 
                     return true
                 }
 
-                if (
-                    editData &&
-                    value === editData
-                ) {
-
+                if (editData && value === editData) {
                     return true
-
                 }
 
                 return `${label} is required`
             },
         })
 
-    }, [register, name, label, video, viewData, editData])
+    }, [
+        register,
+        name,
+        label,
+        video,
+        viewData,
+        editData,
+        isOptional,
+        maxSize,
+        maxSizeMB,
+    ])
 
-
-    // Preserve existing file while editing
+    // ==========================================
+    // PRESERVE EXISTING FILE
+    // ==========================================
 
     useEffect(() => {
 
@@ -104,8 +122,9 @@ export default function Upload({
         setValue,
     ])
 
-
-    // Generate local preview
+    // ==========================================
+    // GENERATE LOCAL FILE PREVIEW
+    // ==========================================
 
     useEffect(() => {
 
@@ -119,19 +138,26 @@ export default function Upload({
         return () => {
 
             URL.revokeObjectURL(objectUrl)
-
         }
 
     }, [selectedFile])
 
-
-    // Handle selected file
+    // ==========================================
+    // HANDLE FILE SELECTION
+    // ==========================================
 
     const onDrop = (acceptedFiles) => {
 
         const file = acceptedFiles[0]
 
         if (!file) return
+
+        if (file.size === 0) {
+
+            toast.error("File cannot be empty")
+
+            return
+        }
 
         setSelectedFile(file)
 
@@ -141,8 +167,9 @@ export default function Upload({
         })
     }
 
-
-    // Handle rejected files
+    // ==========================================
+    // HANDLE REJECTED FILES
+    // ==========================================
 
     const onDropRejected = (rejectedFiles) => {
 
@@ -151,11 +178,17 @@ export default function Upload({
 
         if (error?.code === "file-too-large") {
 
-            toast.error("File size cannot exceed 500 MB")
+            toast.error(
+                `File size cannot exceed ${maxSizeMB} MB`
+            )
 
-        } else if (error?.code === "too-many-files") {
+        } else if (
+            error?.code === "too-many-files"
+        ) {
 
-            toast.error("Please select only one file")
+            toast.error(
+                "Please select only one file"
+            )
 
         } else {
 
@@ -167,6 +200,9 @@ export default function Upload({
         }
     }
 
+    // ==========================================
+    // DROPZONE CONFIGURATION
+    // ==========================================
 
     const {
         getRootProps,
@@ -176,22 +212,36 @@ export default function Upload({
     } = useDropzone({
 
         accept: video
-            ? { "video/*": [".mp4", ".webm", ".mov"] }
-            : { "image/*": [".jpeg", ".jpg", ".png"] },
+            ? {
+                "video/*": [
+                    ".mp4",
+                    ".webm",
+                    ".mov",
+                ],
+            }
+            : {
+                "image/*": [
+                    ".jpeg",
+                    ".jpg",
+                    ".png",
+                ],
+            },
 
         multiple: false,
 
-        maxSize: 500 * 1024 * 1024,
+        maxSize: maxSize,
 
-        disabled: disabled || Boolean(viewData),
+        disabled:
+            disabled || Boolean(viewData),
 
         onDrop,
 
         onDropRejected,
     })
 
-
-    // Cancel newly selected file
+    // ==========================================
+    // CANCEL NEW FILE SELECTION
+    // ==========================================
 
     const cancelSelection = () => {
 
@@ -199,15 +249,21 @@ export default function Upload({
 
         setPreviewSource(editData || "")
 
-        setValue(name, editData || null, {
-            shouldValidate: true,
-        })
+        setValue(
+            name,
+            editData || null,
+            {
+                shouldValidate: true,
+                shouldDirty: true,
+            }
+        )
     }
-
 
     return (
 
-        <div className="flex flex-col space-y-2">
+        <div className="flex w-full flex-col space-y-2">
+
+            {/* Field Label */}
 
             <label
                 className="text-sm text-richblack-5"
@@ -216,39 +272,56 @@ export default function Upload({
 
                 {label}{" "}
 
-                {!viewData && (
-                    <sup className="text-pink-200">*</sup>
+                {!viewData && !isOptional && (
+
+                    <sup className="text-pink-200">
+                        *
+                    </sup>
+
+                )}
+
+                {isOptional && !viewData && (
+
+                    <span className="text-xs text-richblack-300">
+                        (Optional)
+                    </span>
+
                 )}
 
             </label>
 
+            {/* Upload Container */}
 
             <div
                 className={`${
                     isDragActive
                         ? "bg-richblack-600"
                         : "bg-richblack-700"
-                } flex min-h-[250px] items-center justify-center rounded-md border-2 border-dotted border-richblack-500`}
+                } flex min-h-[200px] w-full items-center justify-center overflow-hidden rounded-md border-2 border-dotted border-richblack-500 sm:min-h-[250px]`}
             >
 
                 {previewSource ? (
 
-                    <div className="flex w-full flex-col p-6">
+                    <div className="flex w-full min-w-0 flex-col p-3 sm:p-6">
+
+                        {/* Image Preview */}
 
                         {!video ? (
 
                             <img
                                 src={previewSource}
                                 alt="Preview"
-                                className="h-full w-full rounded-md object-cover"
+                                className="max-h-[350px] w-full rounded-md object-contain"
                             />
 
                         ) : (
 
-                            <div className="relative pt-[56.25%]">
+                            /* Video Preview */
+
+                            <div className="relative aspect-video w-full overflow-hidden rounded-md bg-black">
 
                                 <ReactPlayer
-                                    url={previewSource}
+                                    src={previewSource}
                                     controls
                                     width="100%"
                                     height="100%"
@@ -263,23 +336,28 @@ export default function Upload({
 
                         )}
 
+                        {/* File Actions */}
 
                         {!viewData && (
 
-                            <div className="mt-3 flex justify-center gap-4">
+                            <div className="mt-4 flex flex-wrap justify-center gap-4">
 
                                 <button
                                     type="button"
                                     disabled={disabled}
                                     onClick={open}
-                                    className="text-yellow-50 underline"
+                                    className="text-yellow-50 underline disabled:opacity-50"
                                 >
 
                                     Change File
 
                                 </button>
 
-                                <input {...getInputProps()} />
+                                <input
+                                    {...getInputProps({
+                                        id: name,
+                                    })}
+                                />
 
                                 {selectedFile && (
 
@@ -287,7 +365,7 @@ export default function Upload({
                                         type="button"
                                         disabled={disabled}
                                         onClick={cancelSelection}
-                                        className="text-richblack-400 underline"
+                                        className="text-richblack-400 underline disabled:opacity-50"
                                     >
 
                                         Cancel
@@ -302,14 +380,28 @@ export default function Upload({
 
                     </div>
 
+                ) : disabled ? (
+
+                    <div className="p-6 text-center text-sm text-richblack-300">
+
+                        No file preview available
+
+                    </div>
+
                 ) : (
 
+                    /* Drag and Drop Area */
+
                     <div
-                        className="flex w-full cursor-pointer flex-col items-center p-6"
                         {...getRootProps()}
+                        className="flex w-full cursor-pointer flex-col items-center p-4 sm:p-6"
                     >
 
-                        <input {...getInputProps()} />
+                        <input
+                            {...getInputProps({
+                                id: name,
+                            })}
+                        />
 
                         <div className="grid aspect-square w-14 place-items-center rounded-full bg-pure-greys-800">
 
@@ -317,27 +409,39 @@ export default function Upload({
 
                         </div>
 
-                        <p className="mt-2 max-w-[200px] text-center text-sm text-richblack-200">
+                        <p className="mt-3 max-w-[240px] text-center text-sm text-richblack-200">
 
                             Drag and drop a{" "}
+
                             {video ? "video" : "image"},
+
                             or click to{" "}
 
                             <span className="font-semibold text-yellow-50">
 
                                 Browse
 
-                            </span>{" "}
+                            </span>
 
-                            a file
+                            {" "}a file
+
+                        </p>
+
+                        <p className="mt-4 text-center text-xs text-richblack-200">
+
+                            Maximum file size: {maxSizeMB} MB
 
                         </p>
 
-                        <p className="mt-4 text-xs text-richblack-200">
+                        {isOptional && (
 
-                            Maximum file size: 500 MB
+                            <p className="mt-2 text-center text-xs text-caribbeangreen-100">
 
-                        </p>
+                                Leave empty to retain the existing file.
+
+                            </p>
+
+                        )}
 
                     </div>
 
@@ -345,6 +449,32 @@ export default function Upload({
 
             </div>
 
+            {/* Selected File Information */}
+
+            {selectedFile && (
+
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-richblack-800 p-3 text-xs text-richblack-200">
+
+                    <span className="break-all">
+
+                        {selectedFile.name}
+
+                    </span>
+
+                    <span>
+
+                        {(
+                            selectedFile.size /
+                            (1024 * 1024)
+                        ).toFixed(2)} MB
+
+                    </span>
+
+                </div>
+
+            )}
+
+            {/* Validation Error */}
 
             {errors[name] && (
 

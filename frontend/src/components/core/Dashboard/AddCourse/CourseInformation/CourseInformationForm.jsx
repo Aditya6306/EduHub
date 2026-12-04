@@ -37,6 +37,7 @@ export default function CourseInformationForm() {
     handleSubmit,
     setValue,
     setError,
+    watch,
     formState: { errors },
   } = useForm({
     mode: "onChange",
@@ -61,23 +62,32 @@ export default function CourseInformationForm() {
 
   const [loading, setLoading] = useState(false)
 
-  const [courseCategories, setCourseCategories] = useState([])
+  const [courseCategories, setCourseCategories] =
+    useState([])
+
+  const currentPrice = watch("coursePrice")
 
   // Fetch available categories
   useEffect(() => {
 
     const getCategories = async () => {
+
       setLoading(true)
 
       try {
+
         const categories = await fetchCourseCategories()
 
         if (Array.isArray(categories)) {
           setCourseCategories(categories)
         }
+
       } catch (error) {
+
         toast.error("Unable to fetch course categories")
+
       } finally {
+
         setLoading(false)
       }
     }
@@ -86,10 +96,11 @@ export default function CourseInformationForm() {
 
   }, [])
 
-  // Populate form when editing an existing course
+  // Populate form when editing
   useEffect(() => {
 
     if (editCourse && course) {
+
       setValue("courseTitle", course.courseName ?? "")
 
       setValue(
@@ -109,17 +120,18 @@ export default function CourseInformationForm() {
         String(course.categoryId ?? "")
       )
 
-      setValue("courseImage", course.thumbnail ?? null)
+      setValue(
+        "courseImage",
+        course.thumbnail ?? null
+      )
     }
 
-  }, [editCourse, course, setValue, courseCategories])
+  }, [editCourse, course, setValue])
 
-  // Check whether the existing course has been modified
+  // Check whether form has changed
   const isFormUpdated = (data) => {
 
-    if (!course) {
-      return false
-    }
+    if (!course) return false
 
     return (
       data.courseTitle.trim() !== course.courseName ||
@@ -140,7 +152,10 @@ export default function CourseInformationForm() {
     )
   }
 
-  // Course price validation
+  // ==========================================
+  // COURSE PRICE VALIDATION
+  // ==========================================
+
   const validatePrice = (value) => {
 
     const price = String(value ?? "").trim()
@@ -156,8 +171,9 @@ export default function CourseInformationForm() {
       return "Course price must be a valid number"
     }
 
-    if (Number(price) <= 0) {
-      return "Course price must be greater than zero"
+    // Zero is allowed for free courses
+    if (Number(price) < 0) {
+      return "Course price cannot be negative"
     }
 
     if (!/^-?\d+(\.\d{1,2})?$/.test(price)) {
@@ -167,31 +183,35 @@ export default function CourseInformationForm() {
     return true
   }
 
-  // Handle create and edit course submissions
+  const isValidPrice =
+    validatePrice(currentPrice) === true
+
+  const isFreeCourse =
+    isValidPrice && Number(currentPrice) === 0
+
+  // ==========================================
+  // HANDLE FORM SUBMISSION
+  // ==========================================
+
   const onSubmit = async (data) => {
 
-    if (loading) {
-      return
-    }
+    if (loading) return
 
     if (!token) {
       toast.error("Please login to continue")
       return
     }
 
-    // Validate edit mode
     if (editCourse && !course?.id) {
       toast.error("Course details not found")
       return
     }
 
-    // Check if any changes were made
     if (editCourse && !isFormUpdated(data)) {
       toast.error("No changes made to the form")
       return
     }
 
-    // Validate thumbnail
     if (!editCourse && !(data.courseImage instanceof File)) {
       toast.error("Please upload a course thumbnail")
       return
@@ -203,12 +223,16 @@ export default function CourseInformationForm() {
 
       const formData = new FormData()
 
-      // Edit existing course
+      // ==========================================
+      // EDIT EXISTING COURSE
+      // ==========================================
+
       if (editCourse) {
 
         formData.append("id", course.id)
 
         if (data.courseTitle.trim() !== course.courseName) {
+
           formData.append(
             "courseName",
             data.courseTitle.trim()
@@ -219,6 +243,7 @@ export default function CourseInformationForm() {
           data.courseShortDesc.trim() !==
           course.courseDescription
         ) {
+
           formData.append(
             "courseDescription",
             data.courseShortDesc.trim()
@@ -228,6 +253,7 @@ export default function CourseInformationForm() {
         if (
           Number(data.coursePrice) !== Number(course.price)
         ) {
+
           formData.append(
             "price",
             Number(data.coursePrice)
@@ -238,6 +264,7 @@ export default function CourseInformationForm() {
           data.courseBenefits.trim() !==
           course.whatYouWillLearn
         ) {
+
           formData.append(
             "whatYouWillLearn",
             data.courseBenefits.trim()
@@ -248,14 +275,15 @@ export default function CourseInformationForm() {
           Number(data.courseCategoryId) !==
           Number(course.categoryId)
         ) {
+
           formData.append(
             "categoryId",
             Number(data.courseCategoryId)
           )
         }
 
-        // Upload thumbnail only if a new file is selected
         if (data.courseImage instanceof File) {
+
           formData.append(
             "thumbnailImage",
             data.courseImage
@@ -268,14 +296,19 @@ export default function CourseInformationForm() {
         )
 
         if (result) {
+
           dispatch(setCourse(result))
+
           dispatch(setStep(2))
         }
 
         return
       }
 
-      // Create a new course
+      // ==========================================
+      // CREATE NEW COURSE
+      // ==========================================
+
       formData.append(
         "courseName",
         data.courseTitle.trim()
@@ -301,7 +334,10 @@ export default function CourseInformationForm() {
         Number(data.courseCategoryId)
       )
 
-      formData.append("status", COURSE_STATUS.DRAFT)
+      formData.append(
+        "status",
+        COURSE_STATUS.DRAFT
+      )
 
       formData.append(
         "thumbnailImage",
@@ -314,7 +350,9 @@ export default function CourseInformationForm() {
       )
 
       if (result) {
+
         dispatch(setCourse(result))
+
         dispatch(setStep(2))
       }
 
@@ -341,17 +379,15 @@ export default function CourseInformationForm() {
 
               setError(frontendField, {
                 type: "server",
-                message: message,
+                message: String(message),
               })
-
-              hasFieldErrors = true
 
             } else {
 
               toast.error(String(message))
-
-              hasFieldErrors = true
             }
+
+            hasFieldErrors = true
           }
         )
       }
@@ -368,7 +404,6 @@ export default function CourseInformationForm() {
     } finally {
 
       setLoading(false)
-
     }
   }
 
@@ -377,8 +412,7 @@ export default function CourseInformationForm() {
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-8 rounded-md border-[1px]
-      border-richblack-700 bg-richblack-800 p-6"
+      className="space-y-8 rounded-md border border-richblack-700 bg-richblack-800 p-4 sm:p-6"
     >
 
       {/* Course Title */}
@@ -418,23 +452,23 @@ export default function CourseInformationForm() {
 
           aria-invalid={!!errors.courseTitle}
 
-          className={`form-style w-full ${errors.courseTitle
+          className={`form-style w-full ${
+            errors.courseTitle
               ? "border border-pink-200"
               : ""
-            }`}
+          }`}
         />
 
         {errors.courseTitle && (
           <span
             role="alert"
-            className="ml-2 text-xs tracking-wide text-pink-200"
+            className="ml-2 text-xs text-pink-200"
           >
             {errors.courseTitle.message}
           </span>
         )}
 
       </div>
-
 
       {/* Course Description */}
 
@@ -472,17 +506,17 @@ export default function CourseInformationForm() {
 
           aria-invalid={!!errors.courseShortDesc}
 
-          className={`form-style resize-x-none
-            min-h-[130px] w-full ${errors.courseShortDesc
+          className={`form-style min-h-[130px] w-full resize-y ${
+            errors.courseShortDesc
               ? "border border-pink-200"
               : ""
-            }`}
+          }`}
         />
 
         {errors.courseShortDesc && (
           <span
             role="alert"
-            className="ml-2 text-xs tracking-wide text-pink-200"
+            className="ml-2 text-xs text-pink-200"
           >
             {errors.courseShortDesc.message}
           </span>
@@ -490,8 +524,9 @@ export default function CourseInformationForm() {
 
       </div>
 
-
-      {/* Course Price */}
+      {/* ==========================================
+          COURSE PRICE
+          ========================================== */}
 
       <div className="flex flex-col space-y-2">
 
@@ -509,7 +544,7 @@ export default function CourseInformationForm() {
             id="coursePrice"
             type="text"
             inputMode="decimal"
-            placeholder="Enter Course Price"
+            placeholder="Enter 0 for a free course"
 
             {...register("coursePrice", {
               validate: validatePrice,
@@ -517,31 +552,67 @@ export default function CourseInformationForm() {
 
             aria-invalid={!!errors.coursePrice}
 
-            className={`form-style w-full !pl-12 ${errors.coursePrice
+            className={`form-style w-full !pl-12 ${
+              errors.coursePrice
                 ? "border border-pink-200"
                 : ""
-              }`}
+            }`}
           />
 
           <HiOutlineCurrencyRupee
-            className="absolute left-3 top-1/2
-            inline-block -translate-y-1/2
-            text-2xl text-richblack-400"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-2xl text-richblack-400"
           />
 
         </div>
 
+        <p className="text-xs text-richblack-300">
+          Enter 0 to make this course completely free.
+        </p>
+
+        {/* Free Course Indicator */}
+
+        {isValidPrice && isFreeCourse && (
+          <div className="rounded-md border border-caribbeangreen-700 bg-richblack-700 p-3">
+
+            <p className="text-sm font-semibold text-caribbeangreen-100">
+              Free Course
+            </p>
+
+            <p className="mt-1 text-xs text-richblack-200">
+              Students can enroll in this course without
+              making any payment.
+            </p>
+
+          </div>
+        )}
+
+        {/* Paid Course Indicator */}
+
+        {isValidPrice && !isFreeCourse && (
+          <div className="rounded-md border border-richblack-500 bg-richblack-700 p-3">
+
+            <p className="text-sm font-semibold text-yellow-50">
+              Paid Course
+            </p>
+
+            <p className="mt-1 text-xs text-richblack-200">
+              Students must purchase this course to access
+              lectures that are not free previews.
+            </p>
+
+          </div>
+        )}
+
         {errors.coursePrice && (
           <span
             role="alert"
-            className="ml-2 text-xs tracking-wide text-pink-200"
+            className="ml-2 text-xs text-pink-200"
           >
             {errors.coursePrice.message}
           </span>
         )}
 
       </div>
-
 
       {/* Course Category */}
 
@@ -570,10 +641,11 @@ export default function CourseInformationForm() {
 
           aria-invalid={!!errors.courseCategoryId}
 
-          className={`form-style w-full ${errors.courseCategoryId
+          className={`form-style w-full ${
+            errors.courseCategoryId
               ? "border border-pink-200"
               : ""
-            }`}
+          }`}
         >
 
           <option value="" disabled>
@@ -594,7 +666,7 @@ export default function CourseInformationForm() {
         {errors.courseCategoryId && (
           <span
             role="alert"
-            className="ml-2 text-xs tracking-wide text-pink-200"
+            className="ml-2 text-xs text-pink-200"
           >
             {errors.courseCategoryId.message}
           </span>
@@ -608,7 +680,6 @@ export default function CourseInformationForm() {
 
       </div>
 
-
       {/* Course Thumbnail */}
 
       <Upload
@@ -617,9 +688,9 @@ export default function CourseInformationForm() {
         register={register}
         setValue={setValue}
         errors={errors}
+        optional={editCourse}
         editData={editCourse ? course?.thumbnail : null}
       />
-
 
       {/* Course Benefits */}
 
@@ -657,17 +728,17 @@ export default function CourseInformationForm() {
 
           aria-invalid={!!errors.courseBenefits}
 
-          className={`form-style resize-x-none
-            min-h-[130px] w-full ${errors.courseBenefits
+          className={`form-style min-h-[130px] w-full resize-y ${
+            errors.courseBenefits
               ? "border border-pink-200"
               : ""
-            }`}
+          }`}
         />
 
         {errors.courseBenefits && (
           <span
             role="alert"
-            className="ml-2 text-xs tracking-wide text-pink-200"
+            className="ml-2 text-xs text-pink-200"
           >
             {errors.courseBenefits.message}
           </span>
@@ -675,10 +746,9 @@ export default function CourseInformationForm() {
 
       </div>
 
-
       {/* Navigation Buttons */}
 
-      <div className="flex justify-end gap-x-2">
+      <div className="flex flex-wrap justify-end gap-3">
 
         {editCourse && (
 
@@ -687,10 +757,7 @@ export default function CourseInformationForm() {
             onClick={() => dispatch(setStep(2))}
             disabled={loading}
 
-            className="flex cursor-pointer items-center
-            gap-x-2 rounded-md bg-richblack-300
-            py-[8px] px-[20px] font-semibold
-            text-richblack-900"
+            className="flex cursor-pointer items-center gap-x-2 rounded-md bg-richblack-300 px-5 py-2 font-semibold text-richblack-900"
           >
             Continue Without Saving
           </button>
@@ -698,6 +765,7 @@ export default function CourseInformationForm() {
         )}
 
         <IconBtn
+          type="submit"
           disabled={loading}
           text={
             loading

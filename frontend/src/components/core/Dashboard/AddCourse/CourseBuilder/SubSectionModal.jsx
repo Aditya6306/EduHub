@@ -15,13 +15,12 @@ import { setCourse } from "../../../../../slices/courseSlice"
 import IconBtn from "../../../../common/IconBtn"
 import Upload from "../Upload"
 
-
 const backendFieldMap = {
     title: "lectureTitle",
     description: "lectureDesc",
     video: "lectureVideo",
+    freePreview: "freePreview",
 }
-
 
 export default function SubSectionModal({
     modalData,
@@ -30,12 +29,12 @@ export default function SubSectionModal({
     view = false,
     edit = false,
 }) {
-
     const {
         register,
         handleSubmit,
         setValue,
         setError,
+        watch,
         formState: { errors },
     } = useForm({
         mode: "onChange",
@@ -44,9 +43,11 @@ export default function SubSectionModal({
             lectureTitle: modalData?.title || "",
             lectureDesc: modalData?.description || "",
             lectureVideo: modalData?.videoUrl || null,
+
+            // Free preview default value
+            freePreview: Boolean(modalData?.freePreview),
         },
     })
-
 
     const dispatch = useDispatch()
 
@@ -60,9 +61,9 @@ export default function SubSectionModal({
         (state) => state.course
     )
 
+    const isFreePreview = watch("freePreview")
 
     // Handle lecture creation and editing
-
     const onSubmit = async (data) => {
 
         if (view || loading) return
@@ -78,10 +79,10 @@ export default function SubSectionModal({
         }
 
         const title = data.lectureTitle.trim()
-
         const description = data.lectureDesc.trim()
-
         const video = data.lectureVideo
+
+        const freePreview = Boolean(data.freePreview)
 
         const sectionId = edit
             ? modalData.sectionId
@@ -92,9 +93,7 @@ export default function SubSectionModal({
             return
         }
 
-
         // Validate video before uploading
-
         if (!edit && !(video instanceof File)) {
 
             setError("lectureVideo", {
@@ -127,17 +126,16 @@ export default function SubSectionModal({
                 return
             }
 
-            if (video.size > 500 * 1024 * 1024) {
+            if (video.size > 100 * 1024 * 1024) {
 
                 setError("lectureVideo", {
                     type: "manual",
-                    message: "Video size cannot exceed 500 MB",
+                    message: "Video size cannot exceed 100 MB",
                 })
 
                 return
             }
         }
-
 
         const formData = new FormData()
 
@@ -147,8 +145,9 @@ export default function SubSectionModal({
 
             let result
 
-
+            // =====================================
             // EDIT EXISTING LECTURE
+            // =====================================
 
             if (edit) {
 
@@ -166,36 +165,43 @@ export default function SubSectionModal({
                 const videoChanged =
                     video instanceof File
 
+                const freePreviewChanged =
+                    freePreview !== Boolean(
+                        modalData.freePreview
+                    )
+
+                // Check whether anything changed
                 if (
                     !titleChanged &&
                     !descriptionChanged &&
-                    !videoChanged
+                    !videoChanged &&
+                    !freePreviewChanged
                 ) {
-
                     toast.error("No changes made to the form")
-
                     return
                 }
 
                 if (titleChanged) {
-
                     formData.append("title", title)
-
                 }
 
                 if (descriptionChanged) {
-
                     formData.append(
                         "description",
                         description
                     )
-
                 }
 
                 if (videoChanged) {
-
                     formData.append("video", video)
+                }
 
+                // Update free preview status
+                if (freePreviewChanged) {
+                    formData.append(
+                        "freePreview",
+                        String(freePreview)
+                    )
                 }
 
                 result = await updateSubSection(
@@ -206,8 +212,9 @@ export default function SubSectionModal({
 
             } else {
 
-
+                // =====================================
                 // CREATE NEW LECTURE
+                // =====================================
 
                 formData.append("sectionId", sectionId)
 
@@ -220,14 +227,21 @@ export default function SubSectionModal({
 
                 formData.append("video", video)
 
+                // Send free preview status to backend
+                formData.append(
+                    "freePreview",
+                    String(freePreview)
+                )
+
                 result = await createSubSection(
                     formData,
                     token
                 )
             }
 
-
-            // Update Redux store
+            // =====================================
+            // UPDATE REDUX STORE
+            // =====================================
 
             if (result) {
 
@@ -252,7 +266,8 @@ export default function SubSectionModal({
 
                                     subSections: lectures.map(
                                         (lecture) =>
-                                            lecture.id === modalData.id
+                                            Number(lecture.id) ===
+                                                Number(modalData.id)
                                                 ? {
                                                     ...lecture,
                                                     ...result,
@@ -279,8 +294,6 @@ export default function SubSectionModal({
                         courseContent: updatedCourseContent,
                     })
                 )
-
-                // Close only after success
 
                 setModalData(null)
             }
@@ -316,7 +329,6 @@ export default function SubSectionModal({
                         } else {
 
                             toast.error(String(message))
-
                         }
 
                         hasFieldErrors = true
@@ -336,17 +348,14 @@ export default function SubSectionModal({
         } finally {
 
             setLoading(false)
-
         }
     }
-
 
     return (
 
         <div className="fixed inset-0 z-[1000] !mt-0 grid h-screen w-screen place-items-center overflow-auto bg-white bg-opacity-10 backdrop-blur-sm">
 
-            <div className="my-10 w-11/12 max-w-[700px] rounded-lg border border-richblack-400 bg-richblack-800">
-
+            <div className="my-5 w-11/12 max-w-[700px] rounded-lg border border-richblack-400 bg-richblack-800">
 
                 {/* Modal Header */}
 
@@ -357,8 +366,8 @@ export default function SubSectionModal({
                         {view
                             ? "Viewing"
                             : edit
-                            ? "Editing"
-                            : "Adding"}{" "}
+                                ? "Editing"
+                                : "Adding"}{" "}
                         Lecture
 
                     </p>
@@ -368,22 +377,18 @@ export default function SubSectionModal({
                         disabled={loading}
                         onClick={() => setModalData(null)}
                     >
-
                         <RxCross2 className="text-2xl text-richblack-5" />
-
                     </button>
 
                 </div>
-
 
                 {/* Modal Form */}
 
                 <form
                     noValidate
                     onSubmit={handleSubmit(onSubmit)}
-                    className="space-y-8 px-8 py-10"
+                    className="space-y-6 px-4 py-6 sm:px-8 sm:py-10"
                 >
-
 
                     {/* Lecture Video */}
 
@@ -394,6 +399,7 @@ export default function SubSectionModal({
                         setValue={setValue}
                         errors={errors}
                         video={true}
+                        optional={edit || view}
                         disabled={loading || view}
                         viewData={
                             view ? modalData.videoUrl : null
@@ -403,7 +409,6 @@ export default function SubSectionModal({
                         }
                     />
 
-
                     {/* Lecture Title */}
 
                     <div className="flex flex-col space-y-2">
@@ -412,7 +417,6 @@ export default function SubSectionModal({
                             className="text-sm text-richblack-5"
                             htmlFor="lectureTitle"
                         >
-
                             Lecture Title{" "}
 
                             {!view && (
@@ -463,11 +467,9 @@ export default function SubSectionModal({
                                 {errors.lectureTitle.message}
 
                             </span>
-
                         )}
 
                     </div>
-
 
                     {/* Lecture Description */}
 
@@ -477,7 +479,6 @@ export default function SubSectionModal({
                             className="text-sm text-richblack-5"
                             htmlFor="lectureDesc"
                         >
-
                             Lecture Description{" "}
 
                             {!view && (
@@ -518,7 +519,7 @@ export default function SubSectionModal({
                                 },
                             })}
 
-                            className="form-style resize-x-none min-h-[130px] w-full"
+                            className="form-style min-h-[130px] w-full resize-y"
                         />
 
                         {errors.lectureDesc && (
@@ -528,11 +529,64 @@ export default function SubSectionModal({
                                 {errors.lectureDesc.message}
 
                             </span>
-
                         )}
 
                     </div>
 
+                    {/* Free Preview Option */}
+
+                    <div className="flex flex-col gap-3 rounded-lg border border-richblack-600 bg-richblack-700 p-4">
+
+                        <div className="flex items-center gap-3">
+
+                            <input
+                                type="checkbox"
+                                id="freePreview"
+                                disabled={view || loading}
+
+                                {...register("freePreview")}
+
+                                className="h-5 w-5 cursor-pointer accent-yellow-50"
+                            />
+
+                            <label
+                                htmlFor="freePreview"
+                                className="cursor-pointer font-semibold text-richblack-5"
+                            >
+                                Mark as Free Preview
+                            </label>
+
+                        </div>
+
+                        <p className="text-sm text-richblack-200">
+                            Allow students to watch this lecture
+                            without purchasing the course.
+                        </p>
+
+                        {isFreePreview ? (
+
+                            <p className="text-xs font-medium text-caribbeangreen-100">
+                                This lecture will be available
+                                as a free preview.
+                            </p>
+
+                        ) : (
+
+                            <p className="text-xs text-richblack-300">
+                                This lecture will require course access.
+                            </p>
+
+                        )}
+
+                        {errors.freePreview && (
+
+                            <span className="text-xs text-pink-200">
+                                {errors.freePreview.message}
+                            </span>
+
+                        )}
+
+                    </div>
 
                     {/* Save Button */}
 
@@ -545,10 +599,10 @@ export default function SubSectionModal({
                                 disabled={loading}
                                 text={
                                     loading
-                                        ? "Uploading..."
+                                        ? "Saving..."
                                         : edit
-                                        ? "Save Changes"
-                                        : "Save"
+                                            ? "Save Changes"
+                                            : "Save Lecture"
                                 }
                             />
 
