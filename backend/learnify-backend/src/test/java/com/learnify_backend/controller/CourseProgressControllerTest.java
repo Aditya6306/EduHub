@@ -55,6 +55,32 @@ class CourseProgressControllerTest {
     }
 
     @Test
+    @DisplayName("PUT /api/student/progress/{courseId}/lecture/{lectureId}/incomplete updates progress")
+    void markLectureIncomplete_returnsUpdatedProgress() throws Exception {
+        CourseProgressDto progress = new CourseProgressDto(1L, 4, 0, 0.0, false, List.of());
+        when(courseProgressService.markLectureIncomplete(1L, 10L)).thenReturn(progress);
+
+        mockMvc.perform(put("/api/student/progress/1/lecture/10/incomplete"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.courseId").value(1))
+                .andExpect(jsonPath("$.completedLectures").value(0))
+                .andExpect(jsonPath("$.progressPercentage").value(0.0));
+    }
+
+    @Test
+    @DisplayName("GET /api/student/progress/{courseId} returns progress summary")
+    void getCourseProgress_validCourse_returnsProgress() throws Exception {
+        CourseProgressDto progress = new CourseProgressDto(1L, 4, 2, 50.0, false, List.of(10L, 11L));
+        when(courseProgressService.getCourseProgress(1L)).thenReturn(progress);
+
+        mockMvc.perform(get("/api/student/progress/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.courseId").value(1))
+                .andExpect(jsonPath("$.completedLectures").value(2))
+                .andExpect(jsonPath("$.progressPercentage").value(50.0));
+    }
+
+    @Test
     @DisplayName("GET /api/student/progress/{courseId} returns 400 for invalid course ID")
     void getCourseProgress_invalidCourse_returnsBadRequest() throws Exception {
         when(courseProgressService.getCourseProgress(0L))
