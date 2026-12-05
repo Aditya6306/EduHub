@@ -11,6 +11,7 @@ import com.learnify_backend.dto.SectionDto;
 import com.learnify_backend.dto.SubSectionDto;
 
 import com.learnify_backend.entity.Course;
+import com.learnify_backend.entity.CourseProgress;
 import com.learnify_backend.entity.User;
 import com.learnify_backend.entity.Category;
 import com.learnify_backend.entity.RatingAndReview;
@@ -21,6 +22,7 @@ import com.learnify_backend.exception.BadRequestException;
 import com.learnify_backend.exception.ResourceNotFoundException;
 
 import com.learnify_backend.repository.CategoryRepository;
+import com.learnify_backend.repository.CourseProgressRepository;
 import com.learnify_backend.repository.UserRepository;
 import com.learnify_backend.repository.CourseRepository;
 
@@ -43,8 +45,10 @@ import org.springframework.security.authentication.AuthenticationCredentialsNotF
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.Comparator;
 import java.util.stream.Collectors;
 
@@ -58,6 +62,8 @@ public class CourseServiceImpl implements CourseService {
     private final CategoryRepository categoryRepository;
 
     private final CourseRepository courseRepository;
+
+    private final CourseProgressRepository courseProgressRepository;
 
     private final ModelMapper modelMapper;
 
@@ -619,9 +625,17 @@ public class CourseServiceImpl implements CourseService {
         String totalDuration =
                 formatDuration(totalDurationInSeconds);
 
+        List<Long> completedVideos =
+                resolveCompletedLectureIds(
+                        course,
+                        currentUser,
+                        sectionDtos
+                );
+
         return new CourseDetailsResponse(
                 courseDetails,
-                totalDuration
+                totalDuration,
+                completedVideos
         );
     }
 
@@ -1166,6 +1180,61 @@ public class CourseServiceImpl implements CourseService {
                 }
             }
         }
+    }
+
+
+    // -----------------------------------------------------
+    // Resolve completed lecture IDs for enrolled students
+    // -----------------------------------------------------
+
+    private List<Long> resolveCompletedLectureIds(
+            Course course,
+            User currentUser,
+            List<SectionDto> sectionDtos) {
+
+        if (!isStudentEnrolled(course, currentUser)) {
+
+            return List.of();
+        }
+
+        CourseProgress progress =
+                courseProgressRepository
+                        .findByUser_IdAndCourse_Id(
+                                currentUser.getId(),
+                                course.getId()
+                        )
+                        .orElse(null);
+
+        if (progress == null ||
+                progress.getCompletedVideos() == null) {
+
+            return List.of();
+        }
+
+        Set<Long> courseLectureIds = new HashSet<>();
+
+        for (SectionDto sectionDto : sectionDtos) {
+
+            if (sectionDto.getSubSections() != null) {
+
+                for (SubSectionDto lecture :
+                        sectionDto.getSubSections()) {
+
+                    if (lecture.getId() != null) {
+
+                        courseLectureIds.add(lecture.getId());
+                    }
+                }
+            }
+        }
+
+        return progress.getCompletedVideos()
+                .stream()
+                .map(SubSection::getId)
+                .filter(courseLectureIds::contains)
+                .distinct()
+                .sorted()
+                .toList();
     }
 
 
