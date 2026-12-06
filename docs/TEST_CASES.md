@@ -10,7 +10,7 @@ This document covers the automated backend test suite (JUnit 5 + Mockito + Sprin
 ```bash
 JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home \
   mvn -f backend/learnify-backend/pom.xml test \
-  -Dtest=AuthControllerTest,CourseControllerTest,StudentCourseControllerTest,CourseProgressControllerTest,RatingAndReviewControllerTest,StudentCourseServiceImplTest
+  -Dtest=AuthControllerTest,CourseControllerTest,StudentCourseControllerTest,CourseProgressControllerTest,RatingAndReviewControllerTest,StudentCourseServiceImplTest,CourseProgressServiceImplTest,CourseServiceImplTest
 ```
 
 | Test Class | Scope | Run | Passed | Failed | Skipped |
@@ -18,10 +18,12 @@ JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home \
 | `AuthControllerTest` | Login success/failure & auth input validation | 4 | 4 | 0 | 0 |
 | `CourseControllerTest` | Course creation, validation, list & lookup by ID | 4 | 4 | 0 | 0 |
 | `StudentCourseControllerTest` | Free enrollment, paid rejection, enrolled list & check | 4 | 4 | 0 | 0 |
-| `CourseProgressControllerTest` | Mark lecture complete & invalid course ID handling | 2 | 2 | 0 | 0 |
+| `CourseProgressControllerTest` | Mark lecture complete/incomplete, fetch progress & ID check | 4 | 4 | 0 | 0 |
 | `RatingAndReviewControllerTest` | Review creation & rating/review validation (`1`–`5`) | 2 | 2 | 0 | 0 |
 | `StudentCourseServiceImplTest` | Enrollment service business rules (Mockito unit tests) | 3 | 3 | 0 | 0 |
-| **Total** | **All isolated API, validation & service tests** | **19** | **19** | **0** | **0** |
+| `CourseProgressServiceImplTest` | Progress tracking, idempotency & enrollment checks | 7 | 7 | 0 | 0 |
+| `CourseServiceImplTest` | Course details completed videos & duration calculation | 2 | 2 | 0 | 0 |
+| **Total** | **All isolated API, validation & service tests** | **30** | **30** | **0** | **0** |
 
 > **Note:** The default Spring Boot `@SpringBootTest` class (`LearnifyBackendApplicationTests`) requires a running MySQL database and `.env` secrets, so isolated `MockMvc` + Mockito tests are executed with `-Dtest=...` when running offline/without MySQL.
 
