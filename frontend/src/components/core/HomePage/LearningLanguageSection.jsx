@@ -1,5 +1,5 @@
 import React from 'react';
-import  {HighlightText}  from './HighlightText';
+import { HighlightText } from './HighlightText';
 import know_your_progress from "../../../assets/Images/Know_your_progress.png";
 import compare_with_others from "../../../assets/Images/Compare_with_others.png";
 import plan_your_lesson from "../../../assets/Images/Plan_your_lessons.png";
@@ -7,33 +7,42 @@ import { CTAButton } from './Button';
 
 export const LearningLanguageSection = () => {
   return (
-    <div className='mt-[130px]'>
-        <div className='flex flex-col gap-5 w-11/12 items-center mx-auto'>
+    <div className="mt-20 sm:mt-24 lg:mt-36">
+      <div className="mx-auto flex flex-col items-center gap-5">
+        <h2 className="text-center font-display text-2xl font-bold text-richblack-900 sm:text-3xl lg:text-4xl">
+          Your Swiss knife for
+          <HighlightText text={"learning any language"} />
+        </h2>
 
-            <div className='text-4xl font-semibold text-center'>
-                Your Swiss knife for 
-                <HighlightText text={"learning any language"}></HighlightText>
-            </div>
+        <p className="mx-auto max-w-2xl text-center text-sm font-normal leading-relaxed text-richblack-600 sm:text-base">
+          Using spin making learning multiple languages easy. With 20+ languages, realistic voice-over, progress tracking, custom schedules, and more.
+        </p>
 
-            <div className='text-center text-richblack-600 mx-auto text-base font-medium w-[70%]'>
-            The modern StudyNotion is the dictates its own terms. Today, to be a competitive specialist requires more than professional skills.
-            </div>
-
-            <div className='flex flex-row items-center justify-center mt-5 '>
-                <img src={know_your_progress} alt="know your progress" className='object-contain -mr-32'></img>
-                <img src={compare_with_others} alt="compare_with_others" className='object-contain  '></img>
-                <img src={plan_your_lesson} alt="plan_your_lesson " className='object-contain -ml-36'></img>
-                
-            </div>
-
-            <div className='w-fit'>
-                <CTAButton active ={true} linkto={"/signup"}>
-                    <div>
-                        Learn More
-                    </div>
-                </CTAButton>
-            </div>
+        {/* Responsive 3-card preview */}
+        <div className="mt-6 flex w-full flex-col items-center justify-center gap-6 md:flex-row md:gap-4 lg:mt-8 lg:gap-0">
+          <img
+            src={know_your_progress}
+            alt="Know your progress"
+            className="w-64 object-contain drop-shadow-xl transition-transform duration-300 hover:-translate-y-2 sm:w-72 md:w-56 lg:w-auto lg:-mr-28"
+          />
+          <img
+            src={compare_with_others}
+            alt="Compare with others"
+            className="z-10 w-64 object-contain drop-shadow-2xl transition-transform duration-300 hover:-translate-y-2 sm:w-72 md:w-60 lg:w-auto"
+          />
+          <img
+            src={plan_your_lesson}
+            alt="Plan your lessons"
+            className="w-64 object-contain drop-shadow-xl transition-transform duration-300 hover:-translate-y-2 sm:w-72 md:w-56 lg:w-auto lg:-ml-32"
+          />
         </div>
+
+        <div className="mt-4 w-full sm:w-fit">
+          <CTAButton active={true} linkto="/signup">
+            Learn More
+          </CTAButton>
+        </div>
+      </div>
     </div>
   )
 }

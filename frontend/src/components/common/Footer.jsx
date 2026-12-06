@@ -24,158 +24,154 @@ const Community = ["Forums", "Chapters", "Events"];
 
 const Footer = () => {
   return (
-    <div className="bg-richblack-800">
-      <div className="flex lg:flex-row gap-8 items-center justify-between w-11/12 max-w-maxContent text-richblack-400 leading-6 mx-auto relative py-14">
-        <div className="border-b w-[100%] flex flex-col lg:flex-row pb-5 border-richblack-700">
+    <footer className="border-t border-white/10 bg-[#070B16] text-richblack-300">
+      <div className="mx-auto w-11/12 max-w-maxContent py-12 sm:py-16">
+        <div className="flex flex-col gap-10 border-b border-white/10 pb-10 lg:flex-row lg:gap-8">
           {/* Section 1 */}
-          <div className="lg:w-[50%] flex flex-wrap flex-row justify-between lg:border-r lg:border-richblack-700 pl-3 lg:pr-5 gap-3">
-            <div className="w-[30%] flex flex-col gap-3 lg:w-[30%] mb-7 lg:pl-0">
-              <img src={Logo} alt="" className="object-contain" />
-              <h1 className="text-richblack-50 font-semibold text-[16px]">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:w-1/2 lg:border-r lg:border-white/10 lg:pr-8">
+            <div className="col-span-2 flex flex-col gap-4 sm:col-span-1">
+              <img src={Logo} alt="Learnify logo" className="w-36 object-contain" />
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-richblack-50">
                 Company
-              </h1>
+              </h2>
               <div className="flex flex-col gap-2">
-                {["About", "Careers", "Affiliates"].map((ele, i) => {
-                  return (
-                    <div
-                      key={i}
-                      className="text-[14px] cursor-pointer hover:text-richblack-50 transition-all duration-200"
-                    >
-                      <Link to={ele.toLowerCase()}>{ele}</Link>
-                    </div>
-                  );
-                })}
+                {["About", "Careers", "Affiliates"].map((ele, i) => (
+                  <Link
+                    key={i}
+                    to={ele.toLowerCase()}
+                    className="text-sm text-richblack-300 transition-colors hover:text-[#12D8FA]"
+                  >
+                    {ele}
+                  </Link>
+                ))}
               </div>
-              <div className="flex gap-3 text-lg">
-                <FaFacebook />
-                <FaGoogle />
-                <FaTwitter />
-                <FaYoutube />
+              <div className="mt-1 flex items-center gap-3 text-base text-richblack-300">
+                <a href="#facebook" aria-label="Facebook" className="rounded-lg border border-white/10 p-2 transition-colors hover:border-[#12D8FA]/40 hover:text-white">
+                  <FaFacebook />
+                </a>
+                <a href="#google" aria-label="Google" className="rounded-lg border border-white/10 p-2 transition-colors hover:border-[#12D8FA]/40 hover:text-white">
+                  <FaGoogle />
+                </a>
+                <a href="#twitter" aria-label="Twitter" className="rounded-lg border border-white/10 p-2 transition-colors hover:border-[#12D8FA]/40 hover:text-white">
+                  <FaTwitter />
+                </a>
+                <a href="#youtube" aria-label="YouTube" className="rounded-lg border border-white/10 p-2 transition-colors hover:border-[#12D8FA]/40 hover:text-white">
+                  <FaYoutube />
+                </a>
               </div>
-              <div></div>
             </div>
 
-            <div className="w-[48%] lg:w-[30%] mb-7 lg:pl-0">
-              <h1 className="text-richblack-50 font-semibold text-[16px]">
+            <div>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-richblack-50">
                 Resources
-              </h1>
-
-              <div className="flex flex-col gap-2 mt-2">
-                {Resources.map((ele, index) => {
-                  return (
-                    <div
-                      key={index}
-                      className="text-[14px] cursor-pointer hover:text-richblack-50 transition-all duration-200"
-                    >
-                      <Link to={ele.split(" ").join("-").toLowerCase()}>
-                        {ele}
-                      </Link>
-                    </div>
-                  );
-                })}
+              </h2>
+              <div className="mt-3 flex flex-col gap-2">
+                {Resources.map((ele, index) => (
+                  <Link
+                    key={index}
+                    to={ele.split(" ").join("-").toLowerCase()}
+                    className="text-sm text-richblack-300 transition-colors hover:text-[#12D8FA]"
+                  >
+                    {ele}
+                  </Link>
+                ))}
               </div>
 
-              <h1 className="text-richblack-50 font-semibold text-[16px] mt-7">
+              <h2 className="mt-6 text-sm font-semibold uppercase tracking-wider text-richblack-50">
                 Support
-              </h1>
-              <div className="text-[14px] cursor-pointer hover:text-richblack-50 transition-all duration-200 mt-2">
-                <Link to={"/help-center"}>Help Center</Link>
+              </h2>
+              <div className="mt-3">
+                <Link
+                  to="/help-center"
+                  className="text-sm text-richblack-300 transition-colors hover:text-[#12D8FA]"
+                >
+                  Help Center
+                </Link>
               </div>
             </div>
 
-            <div className="w-[48%] lg:w-[30%] mb-7 lg:pl-0">
-              <h1 className="text-richblack-50 font-semibold text-[16px]">
+            <div>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-richblack-50">
                 Plans
-              </h1>
-
-              <div className="flex flex-col gap-2 mt-2">
-                {Plans.map((ele, index) => {
-                  return (
-                    <div
-                      key={index}
-                      className="text-[14px] cursor-pointer hover:text-richblack-50 transition-all duration-200"
-                    >
-                      <Link to={ele.split(" ").join("-").toLowerCase()}>
-                        {ele}
-                      </Link>
-                    </div>
-                  );
-                })}
+              </h2>
+              <div className="mt-3 flex flex-col gap-2">
+                {Plans.map((ele, index) => (
+                  <Link
+                    key={index}
+                    to={ele.split(" ").join("-").toLowerCase()}
+                    className="text-sm text-richblack-300 transition-colors hover:text-[#12D8FA]"
+                  >
+                    {ele}
+                  </Link>
+                ))}
               </div>
-              <h1 className="text-richblack-50 font-semibold text-[16px] mt-7">
-                Community
-              </h1>
 
-              <div className="flex flex-col gap-2 mt-2">
-                {Community.map((ele, index) => {
-                  return (
-                    <div
-                      key={index}
-                      className="text-[14px] cursor-pointer hover:text-richblack-50 transition-all duration-200"
-                    >
-                      <Link to={ele.split(" ").join("-").toLowerCase()}>
-                        {ele}
-                      </Link>
-                    </div>
-                  );
-                })}
+              <h2 className="mt-6 text-sm font-semibold uppercase tracking-wider text-richblack-50">
+                Community
+              </h2>
+              <div className="mt-3 flex flex-col gap-2">
+                {Community.map((ele, index) => (
+                  <Link
+                    key={index}
+                    to={ele.split(" ").join("-").toLowerCase()}
+                    className="text-sm text-richblack-300 transition-colors hover:text-[#12D8FA]"
+                  >
+                    {ele}
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
 
           {/* Section 2 */}
-          <div className="lg:w-[50%] flex flex-wrap flex-row justify-between pl-3 lg:pl-5 gap-3">
-            {FooterLink2.map((ele, i) => {
-              return (
-                <div key={i} className="w-[48%] lg:w-[30%] mb-7 lg:pl-0">
-                  <h1 className="text-richblack-50 font-semibold text-[16px]">
-                    {ele.title}
-                  </h1>
-                  <div className="flex flex-col gap-2 mt-2">
-                    {ele.links.map((link, index) => {
-                      return (
-                        <div
-                          key={index}
-                          className="text-[14px] cursor-pointer hover:text-richblack-50 transition-all duration-200"
-                        >
-                          <Link to={link.link}>{link.title}</Link>
-                        </div>
-                      );
-                    })}
-                  </div>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:w-1/2 lg:pl-4">
+            {FooterLink2.map((ele, i) => (
+              <div key={i}>
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-richblack-50">
+                  {ele.title}
+                </h2>
+                <div className="mt-3 flex flex-col gap-2">
+                  {ele.links.map((link, index) => (
+                    <Link
+                      key={index}
+                      to={link.link}
+                      className="text-sm text-richblack-300 transition-colors hover:text-[#12D8FA]"
+                    >
+                      {link.title}
+                    </Link>
+                  ))}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </div>
-      </div>
 
-      <div className="flex flex-row items-center justify-between w-11/12 max-w-maxContent text-richblack-400 mx-auto  pb-14 text-sm">
-        {/* Section 1 */}
-        <div className="flex justify-between lg:items-start items-center flex-col lg:flex-row gap-3 w-full">
-          <div className="flex flex-row">
-            {BottomFooter.map((ele, i) => {
-              return (
-                <div
-                  key={i}
-                  className={` ${
-                    BottomFooter.length - 1 === i
-                      ? ""
-                      : "border-r border-richblack-700 cursor-pointer hover:text-richblack-50 transition-all duration-200"
-                  } px-3 `}
+        {/* Bottom bar */}
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 text-sm text-richblack-400 sm:flex-row">
+          <div className="flex flex-wrap items-center justify-center gap-y-2">
+            {BottomFooter.map((ele, i) => (
+              <div
+                key={i}
+                className={`${
+                  BottomFooter.length - 1 === i ? "" : "border-r border-white/10"
+                } px-3 first:pl-0`}
+              >
+                <Link
+                  to={ele.split(" ").join("-").toLowerCase()}
+                  className="transition-colors hover:text-richblack-50"
                 >
-                  <Link to={ele.split(" ").join("-").toLocaleLowerCase()}>
-                    {ele}
-                  </Link>
-                </div>
-              );
-            })}
+                  {ele}
+                </Link>
+              </div>
+            ))}
           </div>
 
-          <div className="text-center">Made with ❤️ Learnify © 2026 </div>
+          <div className="text-center text-richblack-300">
+            Made with ❤️ EduHub · Learnify © 2026
+          </div>
         </div>
       </div>
-    </div>
+    </footer>
   );
 };
 
