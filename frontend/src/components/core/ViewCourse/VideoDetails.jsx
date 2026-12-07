@@ -1,20 +1,11 @@
 
 import React, { useEffect, useRef, useState } from "react"
-import { useDispatch, useSelector } from "react-redux"
+import { useSelector } from "react-redux"
 import { useNavigate, useParams } from "react-router-dom"
 import ReactPlayer from "react-player"
-import { toast } from "react-hot-toast"
-
-import {
-    markLectureAsComplete,
-} from "../../../services/operations/courseDetailsAPI"
 
 import { apiConnector } from "../../../services/apiconnector"
 import { courseEndpoints } from "../../../services/apis"
-
-import {
-    updateCompletedLectures,
-} from "../../../slices/viewCourseSlice"
 
 import IconBtn from "../../common/IconBtn"
 
@@ -39,8 +30,6 @@ const VideoDetails = () => {
 
     const navigate = useNavigate()
 
-    const dispatch = useDispatch()
-
     const playerRef = useRef(null)
 
     const { token } = useSelector(
@@ -63,9 +52,6 @@ const VideoDetails = () => {
         useState("")
 
     const [videoEnded, setVideoEnded] =
-        useState(false)
-
-    const [loading, setLoading] =
         useState(false)
 
     const [retryCount, setRetryCount] =
@@ -292,64 +278,7 @@ const VideoDetails = () => {
 
 
     // =====================================================
-    // 6. MARK LECTURE AS COMPLETED
-    // =====================================================
-
-    const handleLectureCompletion = async () => {
-
-        if (
-            loading ||
-            !subSectionId ||
-            isCompleted
-        ) {
-            return
-        }
-
-        const completedLectureId = subSectionId
-
-        try {
-
-            setLoading(true)
-
-            const result =
-                await markLectureAsComplete(
-
-                    {
-                        courseId,
-
-                        subsectionId: completedLectureId,
-                    },
-
-                    token
-                )
-
-            if (result) {
-
-                dispatch(
-                    updateCompletedLectures(
-                        completedLectureId
-                    )
-                )
-            }
-
-        } catch (error) {
-
-            toast.error(
-
-                error.response?.data?.message ||
-
-                "Could not mark lecture as completed"
-            )
-
-        } finally {
-
-            setLoading(false)
-        }
-    }
-
-
-    // =====================================================
-    // 7. REWATCH LECTURE
+    // 6. REWATCH LECTURE
     // =====================================================
 
     const handleRewatch = () => {
@@ -366,7 +295,7 @@ const VideoDetails = () => {
 
 
     // =====================================================
-    // 8. HANDLE VIDEO PLAYER ERROR
+    // 7. HANDLE VIDEO PLAYER ERROR
     // =====================================================
 
     const handleVideoError = () => {
@@ -380,7 +309,7 @@ const VideoDetails = () => {
 
 
     // =====================================================
-    // 9. RENDER COMPONENT
+    // 8. RENDER COMPONENT
     // =====================================================
 
     return (
@@ -484,23 +413,6 @@ const VideoDetails = () => {
 
                         >
 
-                            {!isCompleted && (
-
-                                <IconBtn
-
-                                    disabled={loading}
-
-                                    onclick={handleLectureCompletion}
-
-                                    text={
-                                        loading
-                                            ? "Saving..."
-                                            : "Mark As Completed"
-                                    }
-                                />
-
-                            )}
-
                             {isCompleted && (
 
                                 <p className="text-sm font-semibold text-caribbeangreen-100">
@@ -512,8 +424,6 @@ const VideoDetails = () => {
                             )}
 
                             <IconBtn
-
-                                disabled={loading}
 
                                 onclick={handleRewatch}
 
@@ -626,7 +536,7 @@ const VideoDetails = () => {
 
                     type="button"
 
-                    disabled={isFirstVideo || loading}
+                    disabled={isFirstVideo}
 
                     onClick={goToPrevVideo}
 
@@ -641,7 +551,7 @@ const VideoDetails = () => {
 
                     type="button"
 
-                    disabled={isLastVideo || loading}
+                    disabled={isLastVideo}
 
                     onClick={goToNextVideo}
 
