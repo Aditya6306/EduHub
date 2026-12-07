@@ -1,145 +1,90 @@
 package com.learnify_backend.service.impl;
-import com.learnify_backend.dto.CategoryDto;
-import com.learnify_backend.entity.Category;
-import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.modelmapper.ModelMapper;
-import org.springframework.http.ResponseEntity;
-import lombok.RequiredArgsConstructor;
-
-
-import com.learnify_backend.repository.CategoryRepository;
-import com.learnify_backend.repository.CourseRepository;
-import com.learnify_backend.service.CategoryService;
-import com.learnify_backend.dto.CourseResponseDto;
-import com.learnify_backend.entity.Course;
 import com.learnify_backend.dto.CatalogPageDataDto;
 import com.learnify_backend.dto.CatalogPageResponseDto;
+import com.learnify_backend.dto.CategoryDto;
+import com.learnify_backend.entity.Category;
+import com.learnify_backend.exception.ResourceNotFoundException;
+import com.learnify_backend.repository.CategoryRepository;
+import com.learnify_backend.service.CategoryService;
+import com.learnify_backend.service.CourseService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @RequiredArgsConstructor
 @Service
-public class CategoryServiceImpl implements CategoryService{
+@Transactional(readOnly = true)
+public class CategoryServiceImpl implements CategoryService {
     private final CategoryRepository categoryRepository;
-    private final CourseRepository courseRepository;
-    private final ModelMapper modelMapper;
+    private final CourseService courseService;
 
     @Override
-    public CategoryDto createCategory(CategoryDto dto){
+    @Transactional
+    public CategoryDto createCategory(CategoryDto dto) {
         Category category = new Category();
         category.setName(dto.getCategoryName());
         category.setDescription(dto.getDescription());
         Category savedCategory = categoryRepository.save(category);
-        CategoryDto catDto = modelMapper.map(savedCategory, CategoryDto.class);
-        return catDto;
+
+        CategoryDto response = toCategoryDto(savedCategory);
+        response.setCourses(List.of());
+        return response;
     }
 
     @Override
-    public List<CategoryDto> getAllCategory(){
-        List<Category> categories = categoryRepository.findAll();
-        
-        List<CategoryDto> categoryDtosWithCourses = new ArrayList<>();
-        for(Category category : categories){
-            List<Course> courses =
-        courseRepository.findByCategoryIdAndStatus(
-                category.getId(),
-                "Published"
-        );
-            List<CourseResponseDto> courseResponseDtos = new ArrayList<>();
-            for(Course course : courses){
-                CourseResponseDto courseResponseDto = modelMapper.map(course, CourseResponseDto.class);
-                courseResponseDtos.add(courseResponseDto);
-            }
-            CategoryDto categoryDto = modelMapper.map(category, CategoryDto.class);
-            categoryDto.setCourses(courseResponseDtos);
-            categoryDtosWithCourses.add(categoryDto);
-        }
-
-        
-        
-        return categoryDtosWithCourses;
+    public List<CategoryDto> getAllCategory() {
+        return categoryRepository.findAll().stream()
+                .map(this::toCategoryWithCourses)
+                .toList();
     }
 
     @Override
     public CategoryDto getCategoryWithCourses(Long categoryId) {
-
         Category category = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category not found"));
-
-        List<Course> courses =
-                courseRepository.findByCategoryIdAndStatus(
-                        categoryId,
-                        "Published"
-                );
-
-        List<CourseResponseDto> courseResponseDtos = new ArrayList<>();
-
-        for (Course course : courses) {
-            CourseResponseDto courseResponseDto =
-                    modelMapper.map(course, CourseResponseDto.class);
-
-            courseResponseDtos.add(courseResponseDto);
-        }
-
-        CategoryDto categoryDto = modelMapper.map(category, CategoryDto.class);
-        categoryDto.setCourses(courseResponseDtos);
-
-        return categoryDto;
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Category not found with ID: " + categoryId));
+        return toCategoryWithCourses(category);
     }
 
     @Override
     public CategoryDto getDifferentCategory(Long categoryId) {
-
-        List<Category> categories = categoryRepository.findAll();
-
-        Category differentCategory = categories.stream()
-                .filter(category -> !category.getId().equals(categoryId))
+        Category category = categoryRepository.findAll().stream()
+                .filter(candidate -> !candidate.getId().equals(categoryId))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("No different category found"));
-
-        List<Course> courses =
-                courseRepository.findByCategoryIdAndStatus(
-                        differentCategory.getId(),
-                        "Published"
-                );
-
-        List<CourseResponseDto> courseResponseDtos = new ArrayList<>();
-
-        for (Course course : courses) {
-            CourseResponseDto courseResponseDto =
-                    modelMapper.map(course, CourseResponseDto.class);
-
-            courseResponseDtos.add(courseResponseDto);
-        }
-
-        CategoryDto categoryDto =
-                modelMapper.map(differentCategory, CategoryDto.class);
-
-        categoryDto.setCourses(courseResponseDtos);
-
-        return categoryDto;
+                .orElseThrow(() -> new ResourceNotFoundException("No different category found"));
+        return toCategoryWithCourses(category);
     }
+
     @Override
     public CatalogPageResponseDto getCatalogPageData(Long categoryId) {
+        CategoryDto selectedCategory = getCategoryWithCourses(categoryId);
 
-        CategoryDto selectedCategory =
-                getCategoryWithCourses(categoryId);
+        CategoryDto differentCategory = categoryRepository.findAll().stream()
+                .filter(candidate -> !candidate.getId().equals(categoryId))
+                .findFirst()
+                .map(this::toCategoryWithCourses)
+                .orElse(null);
 
-        CategoryDto differentCategory =
-                getDifferentCategory(categoryId);
+        CatalogPageDataDto data = new CatalogPageDataDto(
+                selectedCategory, differentCategory, null);
+        return new CatalogPageResponseDto(true, data);
+    }
 
-        CatalogPageDataDto data =
-                new CatalogPageDataDto(
-                        selectedCategory,
-                        differentCategory,
-                        null
-                );
+    private CategoryDto toCategoryWithCourses(Category category) {
+        CategoryDto dto = toCategoryDto(category);
+        // Reuse the course service's published-course filter and safe lecture DTO mapping.
+        dto.setCourses(courseService.getCoursesByCategory(category.getId()));
+        return dto;
+    }
 
-        return new CatalogPageResponseDto(
-                true,
-                data
-        );
+    private CategoryDto toCategoryDto(Category category) {
+        CategoryDto dto = new CategoryDto();
+        dto.setCategoryId(category.getId());
+        dto.setCategoryName(category.getName());
+        dto.setDescription(category.getDescription());
+        return dto;
     }
 }
