@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import logo from "../../assets/Logo/learnify-logo.png"
+import logo from "../../assets/Logo/eduhub-logo.png"
 import { Link, useLocation, matchPath } from 'react-router-dom'
 import { NavbarLinks } from "../../data/navbar-links"
 import { BsChevronDown } from "react-icons/bs"
