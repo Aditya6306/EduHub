@@ -55,7 +55,7 @@ public class SpringSecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register", "/api/auth/send-otp").permitAll()
                         .requestMatchers("/api/auth/changePassword", "/api/profile/**").hasAnyAuthority("STUDENT", "INSTRUCTOR", "ADMIN")
-                        .requestMatchers("/api/user/instructorDetails").hasAuthority("INSTRUCTOR")
+                        .requestMatchers("/api/user/instructorDetails").hasAnyAuthority("INSTRUCTOR", "ADMIN")
                         .anyRequest().denyAll())
                 .exceptionHandling(e -> e.authenticationEntryPoint(jwt))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)

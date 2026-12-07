@@ -15,8 +15,8 @@ public class EmailService {
 
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(toEmail);
-        message.setSubject("OTP Verification");
-        message.setText("Your OTP is: " + otp);
+        message.setSubject("EduHub - OTP Verification");
+        message.setText("Your EduHub verification OTP is: " + otp);
 
         mailSender.send(message);
     }

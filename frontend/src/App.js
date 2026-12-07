@@ -124,7 +124,7 @@ function App() {
           }
 
           {
-            user?.role === ACCOUNT_TYPE.INSTRUCTOR && (
+            (user?.role === ACCOUNT_TYPE.INSTRUCTOR || user?.role === ACCOUNT_TYPE.ADMIN) && (
               <>
                 <Route path="dashboard/instructor" element={<Instructor />} />
                 <Route path="dashboard/add-course" element={<AddCourse />} />

@@ -5,10 +5,7 @@ import { FaStar } from "react-icons/fa"
 import { toast } from "react-hot-toast"
 
 import { apiConnector } from "../../../services/apiconnector"
-
-const BASE_URL =
-  process.env.REACT_APP_BASE_URL ||
-  "http://localhost:8080/api"
+import { ratingsEndpoints } from "../../../services/apis"
 
 export default function CourseReviewModal({ setReviewModal }) {
   const { user } = useSelector((state) => state.profile)
@@ -31,7 +28,7 @@ export default function CourseReviewModal({ setReviewModal }) {
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const reviewUrl =
-    `${BASE_URL}/student/reviews/${courseId}`
+    `${ratingsEndpoints.STUDENT_REVIEWS_API}/${courseId}`
 
   // Fetch student's existing review
   useEffect(() => {

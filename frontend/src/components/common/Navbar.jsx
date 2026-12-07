@@ -58,7 +58,7 @@ export const Navbar = () => {
         <Link to="/" className="flex shrink-0 items-center">
           <img
             src={logo}
-            alt="Learnify"
+            alt="EduHub"
             className="h-8 w-auto object-contain sm:h-10"
           />
         </Link>

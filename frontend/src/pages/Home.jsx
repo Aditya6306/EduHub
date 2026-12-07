@@ -105,7 +105,7 @@ export const Home = () => {
               linkto: "/login",
               active: false,
             }}
-            codeblock={`<!DOCTYPE html>\n<html lang="en">\n<head>\n  <title>EduHub Studio</title>\n</head>\n<body>\n  <h1><a href="/">Learnify</a></h1>\n  <nav>\n    <a href="/courses">Courses</a>\n    <a href="/projects">Projects</a>\n  </nav>\n</body>\n</html>`}
+            codeblock={`<!DOCTYPE html>\n<html lang="en">\n<head>\n  <title>EduHub Studio</title>\n</head>\n<body>\n  <h1><a href="/">EduHub</a></h1>\n  <nav>\n    <a href="/courses">Courses</a>\n    <a href="/projects">Projects</a>\n  </nav>\n</body>\n</html>`}
             codeColor="text-yellow-25"
             fileName="index.html"
             backgroundGradient={<div className="codeblock1 absolute" />}

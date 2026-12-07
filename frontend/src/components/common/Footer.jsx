@@ -30,7 +30,7 @@ const Footer = () => {
           {/* Section 1 */}
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:w-1/2 lg:border-r lg:border-white/10 lg:pr-8">
             <div className="col-span-2 flex flex-col gap-4 sm:col-span-1">
-              <img src={Logo} alt="Learnify logo" className="w-36 object-contain" />
+              <img src={Logo} alt="EduHub logo" className="w-36 object-contain" />
               <h2 className="text-sm font-semibold uppercase tracking-wider text-richblack-50">
                 Company
               </h2>
@@ -167,7 +167,7 @@ const Footer = () => {
           </div>
 
           <div className="text-center text-richblack-300">
-            Made with ❤️ EduHub · Learnify © 2026
+            Made with ❤️ EduHub © 2026
           </div>
         </div>
       </div>

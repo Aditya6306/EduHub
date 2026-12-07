@@ -406,11 +406,14 @@ public class SubSectionImpl implements SubSectionService {
 
         User currentUser = getCurrentUser();
 
-        if (course.getInstructor() == null ||
+        boolean isAdmin = currentUser.getRole() != null &&
+                "ADMIN".equals(currentUser.getRole().getRoleName());
+
+        if (!isAdmin && (course.getInstructor() == null ||
                 !Objects.equals(
                         course.getInstructor().getId(),
                         currentUser.getId()
-                )) {
+                ))) {
 
             throw new AccessDeniedException(
                     "You do not have permission to modify this course"

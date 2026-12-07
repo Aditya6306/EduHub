@@ -399,18 +399,20 @@ public class CourseServiceImpl implements CourseService {
     @Transactional(readOnly = true)
     public List<CourseResponseDto> getCoursesByInstructor() {
 
-        User instructor = getCurrentUser();
+        User currentUser = getCurrentUser();
 
-        List<Course> courses =
-                courseRepository.findByInstructorId(
-                        instructor.getId()
-                );
+        boolean isAdmin = currentUser.getRole() != null &&
+                "ADMIN".equals(currentUser.getRole().getRoleName());
+
+        List<Course> courses = isAdmin
+                ? courseRepository.findAll()
+                : courseRepository.findByInstructorId(currentUser.getId());
 
         return courses.stream()
                 .map(course ->
                         mapToCourseResponse(
                                 course,
-                                instructor
+                                currentUser
                         )
                 )
                 .collect(Collectors.toList());
@@ -771,6 +773,12 @@ public class CourseServiceImpl implements CourseService {
     private boolean isCourseOwner(
             Course course,
             User currentUser) {
+
+        if (currentUser != null &&
+                currentUser.getRole() != null &&
+                "ADMIN".equals(currentUser.getRole().getRoleName())) {
+            return true;
+        }
 
         return currentUser != null &&
                 course.getInstructor() != null &&
