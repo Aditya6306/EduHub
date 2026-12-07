@@ -23,10 +23,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -136,5 +138,31 @@ class CourseServiceImplTest {
 
         assertTrue(response.getCompletedVideos().isEmpty());
         verifyNoInteractions(courseProgressRepository);
+    }
+    @Test
+    void getCourseDetailsCopiesTagsIntoIndependentList() {
+        Course course = new Course();
+        course.setId(34L);
+        course.setStatus("Published");
+        List<String> tags = new ArrayList<>(List.of("Java", "Spring Boot"));
+        course.setTag(tags);
+        when(courseRepository.findById(34L)).thenReturn(Optional.of(course));
+
+        CourseDetailsResponse response = courseService.getCourseDetails(34L);
+
+        assertEquals(List.of("Java", "Spring Boot"), response.getCourseDetails().getTag());
+        assertNotSame(tags, response.getCourseDetails().getTag());
+        tags.clear();
+        assertEquals(List.of("Java", "Spring Boot"), response.getCourseDetails().getTag());
+    }
+
+    @Test
+    void getCourseDetailsReturnsEmptyTagsWhenMissing() {
+        Course course = new Course();
+        course.setId(34L);
+        course.setStatus("Published");
+        when(courseRepository.findById(34L)).thenReturn(Optional.of(course));
+
+        assertTrue(courseService.getCourseDetails(34L).getCourseDetails().getTag().isEmpty());
     }
 }

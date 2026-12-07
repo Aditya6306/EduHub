@@ -463,7 +463,10 @@ public class CourseServiceImpl implements CourseService {
 
         courseDetails.setStatus(course.getStatus());
 
-        courseDetails.setTag(course.getTag());
+        // Materialize the lazy Hibernate collection before the transaction closes.
+        courseDetails.setTag(course.getTag() == null
+                ? List.of()
+                : new ArrayList<>(course.getTag()));
 
 
         // Category information
