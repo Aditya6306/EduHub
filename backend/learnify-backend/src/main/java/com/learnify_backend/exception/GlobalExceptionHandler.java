@@ -38,6 +38,18 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+        @ExceptionHandler(org.springframework.web.client.RestClientResponseException.class)
+        public ResponseEntity<byte[]> handleRemoteEnrollmentError(
+                        org.springframework.web.client.RestClientResponseException ex) {
+                var builder = ResponseEntity.status(ex.getStatusCode())
+                        .cacheControl(org.springframework.http.CacheControl.noStore());
+                if (ex.getResponseHeaders() != null && ex.getResponseHeaders().getContentType() != null) {
+                        builder.contentType(ex.getResponseHeaders().getContentType());
+                }
+                return builder.body(ex.getResponseBodyAsByteArray());
+        }
+
+
         // Common method to generate error responses
         private ResponseEntity<ErrorResponse> buildResponse(
                         HttpStatus status,

@@ -13,6 +13,7 @@ public interface CourseService {
     CourseResponseDto createCourse(CourseRequestDto course);
     
     List<CourseResponseDto> getAllCourses();
+    List<CourseResponseDto> searchCourses(String query);
     CourseResponseDto getCourseById(Long id);
     CourseResponseDto editCourse(CourseRequestDto course);
     String deleteCourse(Long id);

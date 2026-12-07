@@ -6,13 +6,6 @@ import com.learnify_backend.dto.EnrolledCourseDto;
 
 public interface StudentCourseService {
 
-    // Internal enrollment after verified payment
-
-    void enrollStudent(
-            Long studentId,
-            Long courseId
-    );
-
     // Enroll authenticated student in a free course
 
     String enrollFreeCourse(Long courseId);

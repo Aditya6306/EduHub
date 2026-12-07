@@ -52,6 +52,7 @@ export const studentEndpoints = {
 
 // COURSE ENDPOINTS
 export const courseEndpoints = {
+  SEARCH_COURSES_API: BASE_URL + "/course/search",
   GET_ALL_COURSE_API:
     BASE_URL + "/course",
 

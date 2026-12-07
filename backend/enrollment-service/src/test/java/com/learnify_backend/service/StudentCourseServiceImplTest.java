@@ -43,6 +43,9 @@ class StudentCourseServiceImplTest {
     @Mock
     private CourseProgressRepository courseProgressRepository;
 
+    @Mock
+    private com.learnify_backend.client.CourseVerificationClient courseVerificationClient;
+
     @InjectMocks
     private StudentCourseServiceImpl studentCourseService;
 
@@ -91,6 +94,7 @@ class StudentCourseServiceImplTest {
         assertEquals("Successfully enrolled in the free course", result);
         assertEquals(1, course.getStudentsEnrolled().size());
         assertEquals(student.getId(), course.getStudentsEnrolled().get(0).getId());
+        verify(courseVerificationClient).verifyPublishedCourse(1L);
         verify(courseRepository).save(course);
     }
 
@@ -113,6 +117,24 @@ class StudentCourseServiceImplTest {
 
         assertEquals("This is a paid course. Please complete payment", ex.getMessage());
         verify(courseRepository, never()).save(paidCourse);
+    }
+
+    @Test
+    void enrollmentDoesNotWriteWhenCourseServiceIsUnavailable() {
+        Course course = new Course();
+        course.setId(1L);
+        course.setStatus("Published");
+        course.setPrice(0.0);
+        course.setStudentsEnrolled(new ArrayList<>());
+        when(userRepository.findByEmail(student.getEmail())).thenReturn(Optional.of(student));
+        when(courseRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(course));
+        org.mockito.Mockito.doThrow(new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE))
+                .when(courseVerificationClient).verifyPublishedCourse(1L);
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> studentCourseService.enrollFreeCourse(1L));
+        assertTrue(course.getStudentsEnrolled().isEmpty());
+        verify(courseRepository, never()).save(course);
     }
 
     @Test

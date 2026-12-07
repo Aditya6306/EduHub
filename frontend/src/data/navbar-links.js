@@ -8,6 +8,10 @@ export const NavbarLinks = [
     // path: '/catalog',
   },
   {
+    title: "Search",
+    path: "/search",
+  },
+  {
     title: "About Us",
     path: "/about",
   },

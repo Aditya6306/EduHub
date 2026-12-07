@@ -46,6 +46,8 @@ public class StudentCourseServiceImpl
 
     private final UserRepository userRepository;
 
+    private final com.learnify_backend.client.CourseVerificationClient courseVerificationClient;
+
     private final CourseProgressRepository
             courseProgressRepository;
 
@@ -79,6 +81,8 @@ public class StudentCourseServiceImpl
 
         validateCourseAvailability(course);
 
+        courseVerificationClient.verifyPublishedCourse(courseId);
+
         addStudentToCourse(
                 student,
                 course
@@ -102,6 +106,8 @@ public class StudentCourseServiceImpl
                 findCourseForUpdate(courseId);
 
         validateCourseAvailability(course);
+
+        courseVerificationClient.verifyPublishedCourse(courseId);
 
         Double price = course.getPrice();
 

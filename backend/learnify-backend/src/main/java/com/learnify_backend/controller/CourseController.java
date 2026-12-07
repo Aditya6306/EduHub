@@ -26,6 +26,11 @@ public class CourseController {
     private final CourseService courseService;
 
 
+    @GetMapping("/search")
+    public ResponseEntity<List<CourseResponseDto>> searchCourses(@RequestParam("query") String query) {
+        return ResponseEntity.ok(courseService.searchCourses(query));
+    }
+
     // 1. Create a new course
     @PostMapping("/createCourse")
     public ResponseEntity<CourseResponseDto> createCourse(

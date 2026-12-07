@@ -159,6 +159,8 @@ public class SpringSecurityConfig {
                                 "/api/course/showAllCategories",
                                 "/api/course/catalog/**",
                                 "/api/course",
+                                "/api/course/search",
+                                "/api/course/{id:[0-9]+}/enrollment-info",
                                 "/api/course/{id:[0-9]+}",
                                 "/api/course/category/{categoryId:[0-9]+}",
                                 "/api/course/getCourseDetails/{courseId:[0-9]+}"

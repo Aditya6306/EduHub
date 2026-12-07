@@ -149,6 +149,18 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<CourseResponseDto> searchCourses(String query) {
+        String keyword = query == null ? "" : query.trim();
+        if (keyword.length() > 200) throw new BadRequestException("Search query must be at most 200 characters");
+        if (keyword.isEmpty()) return getAllCourses();
+        User currentUser = getCurrentUserOrNull();
+        return courseRepository.searchPublishedCourses(keyword).stream()
+                .map(course -> mapToCourseResponse(course, currentUser))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<CourseResponseDto> getAllCourses() {
 
         User currentUser = getCurrentUserOrNull();

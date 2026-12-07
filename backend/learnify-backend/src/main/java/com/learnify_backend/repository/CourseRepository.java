@@ -28,6 +28,18 @@ public interface CourseRepository
             String status
     );
 
+    @Query("""
+            SELECT DISTINCT c FROM Course c LEFT JOIN c.tag t
+            WHERE c.status = 'Published' AND (
+                LOCATE(LOWER(:keyword), LOWER(c.courseName)) > 0 OR
+                LOCATE(LOWER(:keyword), LOWER(c.courseDescription)) > 0 OR
+                LOCATE(LOWER(:keyword), LOWER(c.category.name)) > 0 OR
+                LOCATE(LOWER(:keyword), LOWER(t)) > 0
+            )
+            ORDER BY c.createdAt DESC
+            """)
+    List<Course> searchPublishedCourses(@Param("keyword") String keyword);
+
     // Get all courses in which a student is enrolled
 
     @Query("""
