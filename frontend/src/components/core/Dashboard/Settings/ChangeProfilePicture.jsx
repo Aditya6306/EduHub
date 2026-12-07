@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react"
 import { FiUpload } from "react-icons/fi"
 import { useDispatch, useSelector } from "react-redux"
-import { toast } from "react-hot-toast"
+import { toast } from "../../../../utils/toast"
 
 import {
   updateDisplayPicture,

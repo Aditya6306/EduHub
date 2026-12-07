@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai"
 import { ACCOUNT_TYPE } from '../../../utils/constants';
-import {toast} from "react-hot-toast"
+import {toast} from "../../../utils/toast"
 import { setSignupData } from "../../../slices/authSlice"
 import { sendOtp } from "../../../services/operations/authAPI"
 import Tab from '../../common/Tab';

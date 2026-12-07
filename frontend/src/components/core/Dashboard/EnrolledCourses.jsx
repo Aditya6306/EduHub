@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import ProgressBar from "@ramonak/react-progress-bar"
-import { toast } from "react-hot-toast"
+import { toast } from "../../../utils/toast"
 
 import { useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom"

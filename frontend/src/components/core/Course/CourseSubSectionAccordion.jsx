@@ -3,7 +3,7 @@ import React from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { HiOutlineVideoCamera, HiOutlineLockClosed } from "react-icons/hi"
 import { useSelector } from "react-redux"
-import { toast } from "react-hot-toast"
+import { toast } from "../../../utils/toast"
 
 function CourseSubSectionAccordion({ subSec, sectionId }) {
 

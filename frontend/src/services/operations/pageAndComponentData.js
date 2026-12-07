@@ -1,10 +1,9 @@
 import React from 'react'
-import {toast} from "react-hot-toast"
+import {toast} from "../../utils/toast"
 import { apiConnector } from '../apiconnector';
 import { catalogData } from '../apis';
 
 export const getCatalogaPageData = async(categoryId) => {
-  const toastId = toast.loading("Loading...");
   let result = [];
   try{
         console.log("CATALOG PAGE DATA API CALLING....", categoryId);
@@ -21,7 +20,6 @@ export const getCatalogaPageData = async(categoryId) => {
     toast.error(error.message);
     result = error.response?.data;
   }
-  toast.dismiss(toastId);
   return result;
 }
 

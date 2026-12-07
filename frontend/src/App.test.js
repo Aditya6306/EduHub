@@ -65,6 +65,6 @@ test("SignupForm shows validation error when passwords do not match", () => {
 
   fireEvent.click(screen.getByRole("button", { name: /create account/i }));
 
-  expect(toast.error).toHaveBeenCalledWith("Passwords do not match");
+  expect(toast.error).toHaveBeenCalledWith("Passwords do not match", expect.objectContaining({ id: "eduhub:error:Passwords do not match" }));
   expect(sendOtp).not.toHaveBeenCalled();
 });

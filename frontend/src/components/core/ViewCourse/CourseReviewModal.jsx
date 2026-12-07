@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useSelector } from "react-redux"
 import { RxCross2 } from "react-icons/rx"
 import { FaStar } from "react-icons/fa"
-import { toast } from "react-hot-toast"
+import { toast } from "../../../utils/toast"
 
 import { apiConnector } from "../../../services/apiconnector"
 import { ratingsEndpoints } from "../../../services/apis"

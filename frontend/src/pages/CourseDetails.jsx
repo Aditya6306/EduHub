@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react"
 import { BiInfoCircle } from "react-icons/bi"
 import { HiOutlineGlobeAlt } from "react-icons/hi"
 import ReactMarkdown from "react-markdown"
-import { toast } from "react-hot-toast"
+import { toast } from "../utils/toast"
 
 import { useDispatch, useSelector } from "react-redux"
 import { useNavigate, useParams } from "react-router-dom"

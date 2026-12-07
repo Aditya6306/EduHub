@@ -3,7 +3,7 @@ import { useEffect } from "react"
 import { useForm } from "react-hook-form"
 import { useDispatch, useSelector } from "react-redux"
 import { useNavigate } from "react-router-dom"
-import { toast } from "react-hot-toast"
+import { toast } from "../../../../utils/toast"
 
 import { updateProfile } from "../../../../services/operations/SettingsAPI"
 

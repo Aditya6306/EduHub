@@ -1,5 +1,5 @@
 
-import { toast } from "react-hot-toast"
+import { toast } from "../../utils/toast"
 
 import { setUser } from "../../slices/profileSlice"
 import { apiConnector } from "../apiconnector"

@@ -1,7 +1,7 @@
 
 import React from "react"
 import copy from "copy-to-clipboard"
-import { toast } from "react-hot-toast"
+import { toast } from "../../../utils/toast"
 
 import { BsFillCaretRightFill } from "react-icons/bs"
 import { FaShareSquare } from "react-icons/fa"
