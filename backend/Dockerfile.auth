@@ -1,0 +1,13 @@
+FROM eclipse-temurin:25-jdk AS build
+WORKDIR /app
+
+COPY . .
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw \
+    && ./mvnw -B -pl auth-service -am package -DskipTests \
+    && mv auth-service/target/auth-service-*.jar /app/app.jar
+
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=build /app/app.jar /app/app.jar
+EXPOSE 8081
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

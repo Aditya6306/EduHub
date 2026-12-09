@@ -1,0 +1,7 @@
+.env
+.env.*
+Dockerfile
+.dockerignore
+nginx.conf.template
+node_modules
+build
