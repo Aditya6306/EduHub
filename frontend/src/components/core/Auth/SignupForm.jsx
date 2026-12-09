@@ -39,6 +39,16 @@ export const SignupForm = () => {
 
     const handleOnSubmit = (e) => {
         e.preventDefault()
+
+        if (firstName.trim().length < 2 || lastName.trim().length < 2) {
+            toast.error("First and last name must be at least 2 characters")
+            return
+        }
+
+        if (password.length < 8 || password.length > 72) {
+            toast.error("Password must be between 8 and 72 characters")
+            return
+        }
         
         if(password !== confirmPassword){
             toast.error("Passwords do not match")

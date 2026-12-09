@@ -14,6 +14,15 @@ const {
   RESETPASSWORD_API,
 } = endpoints
 
+function extractErrorMessage(error, fallback) {
+  const data = error?.response?.data
+  if (data?.errors && typeof data.errors === "object") {
+    const details = Object.values(data.errors).filter(Boolean).join(", ")
+    if (details) return details
+  }
+  return data?.message || error?.message || fallback
+}
+
 export function sendOtp(email, navigate) {
   return async (dispatch) => {
     const toastId = toast.loading("Loading...")
@@ -25,17 +34,17 @@ export function sendOtp(email, navigate) {
       })
       console.log("SENDOTP API RESPONSE............", response)
 
-      console.log(response.data.success)
-
       if (response.status !== 200) {
-        throw new Error(response.data.message)
+        throw new Error(response.data?.message || "Could Not Send OTP")
       }
 
       toast.success("OTP Sent Successfully")
-      navigate("/verify-email")
+      if (typeof navigate === "function") {
+        navigate("/verify-email")
+      }
     } catch (error) {
       console.log("SENDOTP API ERROR............", error)
-      toast.error("Could Not Send OTP")
+      toast.error(extractErrorMessage(error, "Could Not Send OTP"))
     }
     dispatch(setLoading(false))
     toast.dismiss(toastId)
@@ -75,8 +84,11 @@ export function signUp(
       navigate("/login")
     } catch (error) {
       console.log("SIGNUP API ERROR............", error)
-      toast.error("Signup Failed")
-      navigate("/signup")
+      const errMsg = extractErrorMessage(error, "Signup Failed")
+      toast.error(errMsg)
+      if (!/otp/i.test(errMsg) && typeof navigate === "function") {
+        navigate("/signup")
+      }
     }
     dispatch(setLoading(false))
     toast.dismiss(toastId)
