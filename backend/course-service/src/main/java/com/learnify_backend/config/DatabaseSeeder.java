@@ -6,15 +6,15 @@ import com.learnify_backend.repository.CategoryRepository;
 import com.learnify_backend.repository.RoleRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.stereotype.Component;
 
 /**
  * Idempotently seeds required roles and initial categories after Hibernate creates the schema.
  */
+@Slf4j
 @Component
-@ConditionalOnBean({RoleRepository.class, CategoryRepository.class})
 @RequiredArgsConstructor
 public class DatabaseSeeder implements CommandLineRunner {
     private final RoleRepository roleRepository;
@@ -50,6 +50,8 @@ public class DatabaseSeeder implements CommandLineRunner {
                             .build()
             );
             categoryRepository.saveAll(defaults);
+            log.info("Seeded {} default categories", defaults.size());
         }
+        log.info("DatabaseSeeder check complete (roles={}, categories={})", roleRepository.count(), categoryRepository.count());
     }
 }
